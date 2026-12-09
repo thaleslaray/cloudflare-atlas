@@ -11,6 +11,11 @@ was green. A green report that never looked is worse than no report.
 Exit non-zero if any URL does not resolve.
 """
 import os, re, sys, glob, urllib.request, urllib.error
+
+import socket as _socket
+# IPv4 first (2026-11-30: blackholed IPv6 to Cloudflare made urllib look hung); IPv6 stays as fallback.
+_orig_gai = _socket.getaddrinfo
+_socket.getaddrinfo = lambda *a, **k: sorted(_orig_gai(*a, **k), key=lambda r: r[0] != _socket.AF_INET)
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

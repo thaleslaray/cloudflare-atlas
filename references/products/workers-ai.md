@@ -64,8 +64,8 @@ await env.AI.run('@cf/zai-org/glm-5.3', { messages: [...] }, { gateway: { id: 'd
   silently ignore it, and the request queues normally.
 
 ## Model catalog
-76 `@cf/` model pages in `workers-ai/llms.txt` (2026-11-23; was 75 on 11-17, 73 before the 11-12 additions; the 24 deprecated IDs below still have pages), each addressed by a `@cf/...` ID; they share the
-unified `ai/models/` catalog with 199 third-party models — vendor index in `products/ai.md`. Full
+76 `@cf/` model pages in `workers-ai/llms.txt` (re-counted 2026-12-09, unchanged since 11-23; was 75 on 11-17, 73 before the 11-12 additions; the deprecated IDs below still have pages), each addressed by a `@cf/...` ID; they share the
+unified `ai/models/` catalog with 251 third-party models (327 pages in all, 2026-12-09) — vendor index in `products/ai.md`. Full
 catalog (capabilities, schemas, pricing) lives as JSON under
 `raw/github-repos/cloudflare-docs/src/content/workers-ai-models/` — one file per model — and at
 `developers.cloudflare.com/workers-ai/models/`. Examples: `@cf/meta/llama-3.1-8b-instruct` (chat),
@@ -104,7 +104,7 @@ offsets, estimates a p10–p90 interval. Types constrain form, not correctness. 
 65,536 tokens, vision, ZDR, `$0.10`/M input, no promo noted; `{ model: "clairic-flash", … }`; pages don't state how it differs from `clairic`). → `workers-ai/concepts/extraction-models/`.
 
 **Deprecated 2026-11-20 (changelog 2026-11-05; moved from 2026-11-15).** The changelog says these `@cf/` IDs stop responding with HTTP `410 Gone`,
-error `5028` ("model was deprecated on `${date}`", errors page). As of 2026-11-23 the model pages are still published, each marked "Deprecated 11/20/2026" (the old "Planned" wording is gone); not call-tested, so treat `410` as documented, not observed. Suggested LLM replacements are generic, not per model (none for `llama-3.2-1b/3b-instruct`) — frontier: `deepseek-ai/deepseek-v4.1-flash-1017`, `zai-org/glm-5.3`;
+error `5028` ("model was deprecated on `${date}`", errors page). As of 2026-12-09 the model pages are still published and listed in `workers-ai/llms.txt` (spot-checked `glm-5.2`, `kimi-k2.6`, `melotts`, `embeddinggemma-300m`, `llama-3.2-3b-instruct`), each marked "Deprecated 11/20/2026"; not call-tested, so treat `410` as documented, not observed. Suggested LLM replacements are generic, not per model (none for `llama-3.2-1b/3b-instruct`) — frontier: `deepseek-ai/deepseek-v4.1-flash-1017`, `zai-org/glm-5.3`;
 smaller: `google/gemma-4-26b-a4b-it`, `qwen/qwen3.8-27b`. **LLMs:** `deepseek-ai/{deepseek-r1-distill-qwen-32b,deepseek-v4-pro-0813,deepseek-v4-flash-0731}`,
 `nvidia/nemotron-3-120b-a12b`, `qwen/{qwq-32b,qwen3-30b-a3b-fp8}`, `moonshotai/{kimi-k2.6,kimi-k2.7-code}`, `zai-org/{glm-5.2,glm-5.3-flash}`,
 `meta-llama/llama-2-7b-chat-hf-lora`, `google/{gemma-2b-it-lora,gemma-7b-it-lora}`, `meta/{llama-3.1-8b-instruct-fp8,llama-3.2-1b-instruct,llama-3.2-3b-instruct}`.

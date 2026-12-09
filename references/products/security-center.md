@@ -94,7 +94,7 @@ history · Self-serve 5,000 public + 500 unlisted/mo, 30-day history · Enterpri
 
 ## Going deeper
 - No official `cloudflare` skill ref exists for this product — this file is the primary reference.
-- Full Intel API schemas: `developers.cloudflare.com/api/resources/intel/` (and `brand_protection`,
+- Full Intel API schemas: `developers.cloudflare.com/api/intel/` (and `brand_protection`,
   `cloudforce_one`). Security Insights internals: `developers.cloudflare.com/security/security-insights/`.
 - Enforcement lives elsewhere: see `waf.md`, `bots.md`, `cloudflare-one` (Gateway/Access) — Security
   Center finds the problem, those products fix it.

@@ -11,5 +11,5 @@
 - `GET /user/argo/count_zones_enabled` — Get count of zones with Argo Smart Routing enabled for user  · required: 
 - `GET /zones/{zone_id}/argo/smart_routing` — Get Argo Smart Routing setting  · required: zone_id
 - `PATCH /zones/{zone_id}/argo/smart_routing` — Patch Argo Smart Routing setting  · required: zone_id  · body: value:string
-- `GET /zones/{zone_id}/argo/tiered_caching` — Get Tiered Caching setting  · required: zone_id
-- `PATCH /zones/{zone_id}/argo/tiered_caching` — Patch Tiered Caching setting  · required: zone_id  · body: value:string
+- `GET /zones/{zone_id}/argo/tiered_caching` — Get Tiered Cache  · required: zone_id
+- `PATCH /zones/{zone_id}/argo/tiered_caching` — Update Tiered Cache  · required: zone_id  · body: value:string

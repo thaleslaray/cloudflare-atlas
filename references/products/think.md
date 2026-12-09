@@ -50,15 +50,12 @@
 `npm i @cloudflare/think @cloudflare/computer agents ai zod @ai-sdk/provider react @ai-sdk/react`.
 Model: `createAI({ binding: this.env.AI })("@cf/…")` from `agents/models/ai-sdk` — `workers-ai-provider` and
 `ai-gateway-provider` are deprecated (2026-10-21). Peers you provide: `agents`, `@cloudflare/computer`
-(workspace; **Think ≥0.24 needs Computer 0.10** — upgrade both), `ai` (AI SDK **v6 *or* v7** since 2026-07-23: `ai@^6` with `@ai-sdk/react@^3`, or `ai@^7` with
-`@ai-sdk/react@^4`; **match the majors**), `zod` (**v4**), `@chat-adapter/telegram` (optional);
+(workspace; **Think ≥0.24 needs Computer 0.10** — upgrade both), `ai` (**AI SDK v7**: `ai@^7`, plus `@ai-sdk/react@^4` if you use the React hooks; keep AI SDK packages on matching majors), `zod` (**v4**), `@chat-adapter/telegram` (optional);
 bundled: `@cloudflare/codemode` (only for the deprecated execute tool). Route with
 `routeAgentRequest()`; client = `useAgent` (`agents/react`) + `useAgentChat` from **`@cloudflare/think/react`**
 (`@cloudflare/ai-chat/react` is the `AIChatAgent` one) — same `cf_agent_chat_*` protocol. Think owns the transcript:
 `setMessages` only changes the client view (not saved); clear with `clearHistory()`.
-**Upgrading is not forced:** Think normalizes streaming, tool-completion events and telemetry across both
-AI SDK majors, so a v6 app can take the latest `@cloudflare/think` without migrating its AI SDK
-integration first — and can adopt v7 later without changing any Cloudflare Agents API it calls.
+**No v6 path on the live page:** the Think page now says it *requires* v7 (the 2026-07-23 changelog's v6-or-v7 range is superseded; only `wrapAISDK()` tracing still documents both). Upgrade them together (changelog 2026-12-08): `@cloudflare/think` 0.25.1 + `@cloudflare/ai-chat` 0.12.5 with `agents` 0.35.1; stored data updates on first start, rollback unsupported. In Think 0.25.0 `beforeTurn` `tools` were listed in the prompt but not offered to the model; fixed in 0.25.1 (live lifecycle-hooks page).
 
 ## Primitives (the real value)
 - **Durable execution / fibers** — `runFiber(name, fn)` registers the task in SQLite, keeps the agent

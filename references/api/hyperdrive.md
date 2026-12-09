@@ -1,6 +1,6 @@
 # API reference — hyperdrive
 
-> Exact REST endpoints for **hyperdrive**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 8 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **hyperdrive**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 9 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -15,3 +15,4 @@
 - `DELETE /accounts/{account_id}/hyperdrive/configs/{hyperdrive_id}` — Delete Hyperdrive  · required: account_id, hyperdrive_id
 - `POST /accounts/{account_id}/hyperdrive/configs/{hyperdrive_id}/restart` — Restart Hyperdrive  · required: account_id, hyperdrive_id
 - `POST /accounts/{account_id}/hyperdrive/integrationsOperations/planetScale/createDatabaseSignature` — Create Database Signature  · required: account_id
+- `POST /accounts/{account_id}/hyperdrive/mtls/bind` — Bind mTLS Certificate  · required: account_id  · body: enabled:boolean, mtls_certificate_id:string

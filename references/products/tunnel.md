@@ -106,6 +106,7 @@ gRPC works over private subnet routing only — **not** supported on published/p
 - **Self-signed origin certs** → `originRequest.noTLSVerify: true` (dev) or `caPool` (prod); don't ship `noTLSVerify` to prod.
 - **Updating `cloudflared` restarts it and drops in-flight traffic** — long-lived WebSocket/SSH/UDP too.
   Use `--no-autoupdate` in prod; roll replicas one at a time or front with a Load Balancer.
+- **Disconnect replicas from the dashboard (2026-12-03):** tunnel **Overview → Replicas →** **Disconnect all**, or the disconnect button in a replica's row. A disconnected replica that still has the current token **reconnects automatically**. API: `DELETE /accounts/{id}/cfd_tunnel/{tunnel_id}/connections` (add `?client_id=<connector ID>` for one replica; the connector ID is the dashboard **Replica ID**); CLI `cf tunnels connections cleanup <TUNNEL_ID>` (`--client-id <CONNECTOR_ID>` for one) — `tunnel/reference/tunnel-tokens/`. Rotating with **Also disconnect existing replicas** rotates first, then disconnects all.
 - **Token rotation doesn't kill running connectors** — the old token only loses *new* connections. For a
   compromised token also `DELETE /accounts/{id}/cfd_tunnel/{tunnel_id}/connections`, then reinstall every
   replica with the new token. (The old "24h grace window" is gone from the docs; removed 2026-09-15.)

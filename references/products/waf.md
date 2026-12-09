@@ -99,9 +99,15 @@ Each phase is a separate ruleset (entrypoint) per zone — you cannot mix phases
   added in the dashboard**; block rules live in the normal `http_request_firewall_custom` `cloudflare_ruleset` (one
   entry-point ruleset per zone — add to the existing resource). Still scans only endpoints labeled `cf-llm`.
 - **AI Security for Apps prompt logging (2026-11-24):** `waf/detections/ai-security-for-apps/get-started/#7-optional-log-prompts-for-matching-rules` — set up **payload logging**
-  (`waf/payload-logging/configure-api/`, account or zone public key; Enterprise only; encrypted, Super Administrator) and add a custom rule using any field with the **`cf.llm.prompt`** prefix
+  (`waf/payload-logging/configuration/`, account or zone public key; Enterprise only) and add a custom rule using any field with the **`cf.llm.prompt`** prefix
   (`.pii_detected`, `.injection_score`, `.token_count`, …). A match stores the extracted prompt, or the **full request body** if none was extracted. This replaces the old *AI Security Log Mode Ruleset*
   procedure (changelog); `.../ai-security-for-apps/log-mode-vs-production-mode` no longer exists (use the *Log* action, Enterprise only, to validate without mitigating). Detection handles only `application/json`.
+- **Payload logging** (`waf/payload-logging/`, **Enterprise only**): records the matched string plus nearby request content for **managed rules and custom rules** — **not rate limiting rules**; only requests
+  matched *after* it is enabled (no backfill); if several rules inspect the same field, the payload is the last match. Encrypted with your **base64 X25519 public key (32 bytes)**; Cloudflare keeps only the public key.
+  **Scopes** (`waf/payload-logging/configuration/`): *account default* (managed + custom rules, every zone without an override) → *zone override* (replaces it for that zone) → *managed ruleset key* (**legacy**, Managed Rules only,
+  never captures custom rules). Precedence zone > account > ruleset; adding an account/zone key does not delete ruleset keys (they apply again if the other keys are deleted). Migrate by reusing the same key pair, verify, then delete the ruleset key.
+  **API** (`.../configuration/api/`): `PUT|DELETE /accounts/{id}/firewall/payload_logging/key` and `/zones/{id}/firewall/payload_logging/key`, body `{"public_key": "<base64>"}`. Dashboard: **Payload logging** page, Super Administrator only.
+  Decrypt: Security Events (private key in browser), `matched-data-cli` (`decrypt -k private_key.txt encrypted_payload.txt`; update the tool if a new encryption format errors), or Logpush: add the **Metadata** field (Firewall Events) — the encrypted payload is `encrypted_matched_data` inside it — and, to decrypt before your SIEM, deploy Cloudflare's **sample Worker project** (`github.com/cloudflare/matched-data-worker`, acts as an S3-compatible Logpush destination; needs edits to forward to your store). `before`/`after` context ≤15 bytes. Lost private key → configure a new public key (only new requests use it).
 - **Execution order** (terminating action stops all later rules): IP Access rules → Firewall Rules
   (deprecated) → **custom rules → rate limiting → managed rules**.
 - **`skip`** action bypasses later evaluation: `ruleset: 'current'` skips the rest of *this*

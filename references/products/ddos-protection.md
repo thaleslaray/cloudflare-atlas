@@ -9,6 +9,7 @@
 - How it's structured (rulesets & phases)
 - Overrides & config (sensitivity / action)
 - Adaptive DDoS Protection
+- Programmable Flow Protection (UDP, Magic Transit add-on)
 - Gotchas
 - Plan-gating, pricing & limits
 - Going deeper
@@ -58,6 +59,24 @@ UDP). HTTP adaptive rules also factor Bot ML scores. Gating: Origins/User-Agents
 for **Magic Transit / Spectrum BYOIP customers on Enterprise**. Free/Pro/Business **and plain
 Enterprise** get error-rate adaptive rules only. Adaptive rules default to `log` — review flagged
 traffic before mitigating.
+
+## Programmable Flow Protection (UDP, Magic Transit add-on)
+Docs: `ddos-protection/advanced-ddos-systems/programmable-flow-protection/` (moved from `.../overview/programmable-flow-protection`). You write a **C program** (entry `cf_ebpf_main`,
+returns `CF_EBPF_PASS`/`CF_EBPF_DROP`) that runs on every Cloudflare server for each **ingress UDP packet** (IPv4/IPv6) to a prefix added to Advanced DDoS Protection — for custom UDP protocols
+(gaming, VoIP, telecom, streaming, financial). Runs on `flowtrackd`; add-on for **Magic Transit** (BYOIP or Cloudflare-leased IPs), bought via account team. Not inspected: non-UDP, egress,
+allowlisted source IPs, fragmented UDP (passed). Fails open.
+- **Program** = uploaded C source, compiled to eBPF (`clang` 18) and checked by `pfp-verifier` (run it locally; tools/headers/examples in `cloudflare/pfp-tools`). State `success` / `failed_compiler` / `failed_verifier`.
+  User-space only: no kernel/libc calls, only Cloudflare helpers. **Rule** = program + scope (`global`/`region`/`datacenter`; a data center runs only its most specific rule; one global rule per account) + mode
+  (`enabled`/`monitoring` = all pass, verdicts in Network Analytics/`disabled` = state deleted) + expression (fields `ip.src`, `ip.dst`, `udp.srcport`, `udp.dstport`; `true` = all).
+- **State** is per server, not shared: source-IP table (status NONE/CHALLENGED/VERIFIED/BLOCKLISTED + 64-bit value; default 1,000 entries) and flow table (10,000), LRU eviction, 1 h idle expiry. **Challenges**
+  (`set_challenge`, sent only in `enabled` mode when the program drops; default ≥2 s per source IP) prove a client can receive at its IP. **Parameter maps**: account-scoped, read-only, exact-match per IP, `u8..u64`, live updates.
+  State, challenges and parameter maps are **enabled per account** (helpers return `-5` otherwise).
+- **API** (`accounts/{id}/magic/programmable_flow_protection/configs/{programs,rules,parameters}`; token **DDoS Protection Read/Write**; PCAP debug `.../programs/{id}/pcap`; upload with `X-Program-Name`). Docs: `ddos-protection/advanced-ddos-systems/api/programmable-flow-protection/`.
+  Errors: `401/8888` not enabled, `403/1027` too many distinct programs, `403/1029` maps not enabled, `409/1004` duplicate rule scope+name. Terraform: not mentioned on the overview/concepts/limits/deploy/monitor/API pages (other PFP pages unread) — re-check before saying none exists.
+- **Limits** (`.../reference/limits/`): 10,000 instructions · 100,000 B object · 5,000,000 B source · 64 B name · first 1,500 B of packet · **5 distinct programs in rules** (all modes) · 5 parameter maps / 10 MiB · 1 maps-replace/s · NA sampling 1/1,000, 16 weeks retention.
+- **Gotchas**: updating a program switches *every* rule using it at once and resets state if the code changed — roll out by uploading `-v2` as a separate program and moving rules (see `deploy-programs/`). A monitoring-mode
+  data-center rule **replaces** the global rule there, so that data center is unmitigated. Monitoring never sends challenges, so NA shows more drops than `enabled` would. Spoofable source IPs: blocklist only with challenge evidence, set an expiry.
+  No DDoS attack alerts for PFP; monitor in Network Analytics → **Flow Protection** tab or GraphQL `programmableFlowProtectionNetworkAnalyticsAdaptiveGroups`.
 
 ## Gotchas
 - **Cannot be turned off.** Always-on. The minimum is `sensitivity_level: "eoff"` — and even then,

@@ -1,6 +1,6 @@
 # API reference — email-routing
 
-> Exact REST endpoints for **email-routing**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 46 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **email-routing**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 38 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -14,10 +14,6 @@
 - `DELETE /accounts/{account_id}/email/routing/addresses/{destination_address_identifier}` — Delete destination address  · required: destination_address_identifier, account_id
 - `GET /accounts/{account_id}/email/routing/rules` — List account routing rules  · required: account_id
 - `POST /accounts/{account_id}/email/routing/rules/plan` — Plan account routing rule changes  · required: account_id  · body: owner_worker_tag:string
-- `GET /accounts/{account_id}/email/routing/suppression` — List account email suppressions  · required: account_id
-- `POST /accounts/{account_id}/email/routing/suppression` — Create account email suppression  · required: account_id  · body: email:string
-- `GET /accounts/{account_id}/email/routing/suppression/{suppression_id}` — Get account email suppression  · required: account_id, suppression_id
-- `DELETE /accounts/{account_id}/email/routing/suppression/{suppression_id}` — Delete account email suppression  · required: account_id, suppression_id
 - `GET /radar/email/routing/summary/arc` — Get email ARC validation summary  · required: 
 - `GET /radar/email/routing/summary/dkim` — Get email DKIM validation summary  · required: 
 - `GET /radar/email/routing/summary/dmarc` — Get email DMARC validation summary  · required: 
@@ -48,8 +44,4 @@
 - `GET /zones/{zone_id}/email/routing/rules/{rule_identifier}` — Get routing rule  · required: rule_identifier, zone_id
 - `PUT /zones/{zone_id}/email/routing/rules/{rule_identifier}` — Update routing rule  · required: rule_identifier, zone_id  · body: actions:object[], matchers:object[]
 - `DELETE /zones/{zone_id}/email/routing/rules/{rule_identifier}` — Delete routing rule  · required: rule_identifier, zone_id
-- `GET /zones/{zone_id}/email/routing/suppression` — List zone email suppressions  · required: zone_id
-- `POST /zones/{zone_id}/email/routing/suppression` — Create zone email suppression  · required: zone_id  · body: email:string
-- `GET /zones/{zone_id}/email/routing/suppression/{suppression_id}` — Get zone email suppression  · required: zone_id, suppression_id
-- `DELETE /zones/{zone_id}/email/routing/suppression/{suppression_id}` — Delete zone email suppression  · required: zone_id, suppression_id
 - `POST /zones/{zone_id}/email/routing/unlock` — Unlock Email Routing  · required: zone_id  · body: (no required fields)

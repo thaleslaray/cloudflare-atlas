@@ -56,6 +56,7 @@ Cloudflare does not recommend it. Read it back inside the DO via `ctx.id.jurisdi
   cleared on hibernate. Use `ws.serializeAttachment()` / `setWebSocketAutoResponse()`. Message size
   limit raised from 1 MiB to **32 MiB** (2025-10-25). Runtime updates (2026-11-19: restarting machines now leave the storage quorum early) reset SQLite-backed DOs less often, but
   `Internal error in Durable Object storage caused object to be reset` / WebSocket disconnects can still happen — clients must reconnect (`best-practices/websockets/`).
+- **Self-hosted DOs on `workerd` clustering — EXPERIMENTAL** (changelog 2026-12-03; docs at workerd.dev; runtime/setup in `workers.md`): `workerd` stores each DO's SQLite database in a shared object-storage bucket (needs conditional writes: R2, S3, GCS) and elects one leader per object via conditional writes, no consensus service. Any instance accepts a request for any object and forwards it to the leader; add capacity by starting another instance on the same bucket; on instance failure another takes over its objects without losing acknowledged writes; idle objects are evicted from memory while state stays in the bucket. DO Facets are supported in a cluster. Runs on your own infrastructure and needs `--experimental`.
 - **Instance per name**: `idFromName()` = deterministic coordination; `newUniqueId()` = sharding.
 - **Migrations** create/rename/transfer/delete classes; auto-applied on deploy, no rollback.
 

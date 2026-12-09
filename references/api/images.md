@@ -1,6 +1,6 @@
 # API reference — images
 
-> Exact REST endpoints for **images**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 40 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **images**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 45 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -9,6 +9,8 @@
 
 - `GET /accounts/{account_id}/images/v1` — List images  · required: account_id
 - `POST /accounts/{account_id}/images/v1` — Upload an image  · required: account_id  · body: (no required fields)
+- `GET /accounts/{account_id}/images/v1/config` — Get Images account configuration  · required: account_id
+- `PATCH /accounts/{account_id}/images/v1/config` — Update Images account configuration  · required: account_id  · body: (no required fields)
 - `POST /accounts/{account_id}/images/v1/direct_upload` — Create authenticated direct upload URL V1  · required: account_id  · body: (no required fields)
 - `GET /accounts/{account_id}/images/v1/keys` — List Signing Keys  · required: account_id
 - `PUT /accounts/{account_id}/images/v1/keys/{signing_key_name}` — Create a new Signing Key  · required: signing_key_name, account_id
@@ -43,6 +45,9 @@
 - `DELETE /accounts/{account_id}/images/v2/sourcingkit/sources/{source_id}` — Delete a sourcing kit source  · required: account_id, source_id
 - `GET /accounts/{account_id}/images/v2/sourcingkit/sources/{source_id}/connectivity` — Get source connectivity status  · required: account_id, source_id
 - `GET /accounts/{account_id}/settings/transformations` — List Image Resizing configurations for account  · required: account_id
+- `GET /accounts/{account_id}/settings/transformations/workers/{script_name}` — Get Image Transformations setting for a Worker  · required: account_id, script_name
+- `PUT /accounts/{account_id}/settings/transformations/workers/{script_name}` — Set Image Transformations setting for a Worker  · required: account_id, script_name  · body: enabled:boolean
+- `DELETE /accounts/{account_id}/settings/transformations/workers/{script_name}` — Delete Image Transformations setting for a Worker  · required: account_id, script_name
 - `GET /accounts/{account_id}/settings/ut-billing` — Get Unique Transformations billing setting  · required: account_id
 - `PATCH /accounts/{account_id}/settings/ut-billing` — Change Unique Transformations billing setting  · required: account_id  · body: value:string
 - `GET /zones/{zone_id}/images/v1/flows` — Get transformation flows  · required: zone_id

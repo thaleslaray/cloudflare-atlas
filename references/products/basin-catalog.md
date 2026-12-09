@@ -34,6 +34,7 @@
   - **Admin Read & Write** → creating/dropping tables, committing transactions.
   - Via API, the permission groups are still named `Workers R2 Data Catalog Write` and
     `Workers R2 Storage Bucket Item Write` (read-only variants for readers).
+  - **Object-level RBAC** (changelog + `basin-catalog/platform/role-based-access-control/`, 2026-12-03): scope access to specific catalogs, namespaces, tables or views instead of every catalog in the account. Account members get **Basin Catalog Object Reader** / **Basin Catalog Object Editor** with scope `Individual Basin Catalog objects`; Account API tokens use **Basin Catalog Object** > Read/Edit with scope `Specified Basin Catalog Objects`. **User API tokens do not support it.** Grants inherit down catalog → namespace → table/view. It authorizes catalog **metadata** only: table data still needs R2 storage permissions on the catalog's bucket, added in a separate policy (the dashboard does not add them). Browsing the object picker needs read access to the parent catalog (a namespace/table grant alone is not enough). Deleting an object leaves its grant in place, shown as *Deleted object*.
   - The catalog **vends SigV4 credentials** to engines, and they **inherit the token's R2 storage
     permissions**: read-only catalog + read-write storage can still write objects. Scope storage
     read-only too if you need true read-only.

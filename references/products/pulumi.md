@@ -28,8 +28,8 @@
 ## Setup & config
 Provider package per language: `@pulumi/cloudflare` (TS/JS) · `pulumi-cloudflare` (Python) ·
 `github.com/pulumi/pulumi-cloudflare/sdk/v…/go/cloudflare` (Go) · `Pulumi.Cloudflare` (.NET) ·
-`com.pulumi:cloudflare` (Java). Provider is at **v6.x** (latest release v6.20.0); Cloudflare's own
-tutorials still show v5-era code (`module: true`, `cloudflare.Record`).
+`com.pulumi:cloudflare` (Java). Provider is at **v6.x** (registry: v6.25.0, 2026-12-06, "6.x, latest"; 5.x last v5.49.1); Cloudflare's own
+tutorials still show v5-era code (`pulumi_cloudflare>=5.38,<6.0.0`, `cloudflare.Record`).
 
 ```bash
 brew install pulumi/tap/pulumi      # mac (or: curl -fsSL https://get.pulumi.com | sh)
@@ -50,8 +50,9 @@ Secrets: `pulumi config set --secret …`, or Pulumi **ESC** environments for sh
 ## Key resources / patterns
 - Resource names mirror Cloudflare: `WorkersScript`, `WorkersRoute`, `WorkersKvNamespace`,
   `R2Bucket`, `D1Database`, `Queue`, `PagesProject`, `DnsRecord`, `Zone`, `WorkersCustomDomain`.
-  Deprecated aliases still in old samples: `Record` → `DnsRecord`, `WorkerDomain` →
-  `WorkersCustomDomain`, `WorkerScript` → `WorkersScript`.
+  Registry marks as deprecated: `Record` → `DnsRecord`, `WorkerDomain` →
+  `WorkersCustomDomain`, `WorkerScript` → `WorkersScript` (the current names above exist as pages on
+  `pulumi.com/registry/packages/cloudflare/api-docs/`; developers.cloudflare.com docs do not name them — registry-only).
 - **Bindings** in v6 are ONE list on `WorkersScript` — `bindings: [{ name, type, ... }]` (types per
   the multipart-upload-metadata docs), not per-kind `kvNamespaceBindings`/`d1DatabaseBindings` args
   (those are v5). Binding `name` must match the name your Worker reads from `env.*` —

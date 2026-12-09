@@ -93,7 +93,7 @@ Key parameters:
 - **Limits**: `total_active_users` and `new_users_per_minute` must be **> 200**; `new_users_per_minute` ≤ `total_active_users`; `session_duration` 1–30 min; **5 events/room**; custom HTML **≤ 1 MB**; one room per page; one plan per zone.
 
 ## Going deeper
-- Full API (create/update/events/rules/status/preview, response variables): `developers.cloudflare.com/api/resources/waiting_rooms/`.
+- Full API (create/update/events/rules/status/preview, response variables): `developers.cloudflare.com/api/waiting-rooms/`.
 - Architecture deep-dive: `blog.cloudflare.com/how-waiting-room-queues`.
 - Analytics (GraphQL `waitingRoomAnalyticsAdaptiveGroups`): `developers.cloudflare.com/waiting-room/waiting-room-analytics/`.
 - No official `cloudflare` skill `references/` entry exists for this product — this file is the primary reference.

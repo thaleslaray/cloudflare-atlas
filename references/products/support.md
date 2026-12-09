@@ -51,7 +51,7 @@ Premium Ent → Standard Ent → Business → Pro → Free.
 
 ## Gotchas
 - Support **cannot** make config/account changes for you, debug your code's logic, or discuss domains
-  not tied to your account email. **Never share** passwords, card numbers, private keys, or API keys.
+  not tied to your account email, or give sensitive account info over the phone. Docs caution: **Do not share** passwords, credit card numbers, private keys, or API keys with Support (`support/contacting-cloudflare-support/`).
 - Support is **English-only** across cases, chat, and phone (worldwide regions covered).
 - Free-plan technical issues → Community, not tickets.
 - Check the status page **before** filing — many "outages" are known incidents.

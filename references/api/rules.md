@@ -80,6 +80,6 @@
 - `GET /zones/{zone_id}/token_validation/rules/{rule_id}` — Get a token validation rule  · required: 
 - `PATCH /zones/{zone_id}/token_validation/rules/{rule_id}` — Edit a token validation rule  · required:   · body: (no required fields)
 - `DELETE /zones/{zone_id}/token_validation/rules/{rule_id}` — Delete a token validation rule  · required: 
-- `GET /zones/{zone_id}/url_normalization` — Get URL Normalization settings  · required: zone_id
-- `PUT /zones/{zone_id}/url_normalization` — Update URL Normalization settings  · required: zone_id  · body: scope:string, type:string
-- `DELETE /zones/{zone_id}/url_normalization` — Delete URL Normalization settings  · required: zone_id
+- `GET /zones/{zone_id}/url_normalization` — Get URL normalization settings for a zone  · required: zone_id
+- `PUT /zones/{zone_id}/url_normalization` — Update URL normalization settings for a zone  · required: zone_id  · body: scope:string, type:string
+- `DELETE /zones/{zone_id}/url_normalization` — Delete URL normalization settings for a zone  · required: zone_id

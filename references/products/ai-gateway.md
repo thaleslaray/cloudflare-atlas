@@ -16,7 +16,7 @@
 - You call **any** AI provider and want **observability**: requests, tokens, latency (p50/p95/p99),
   cost, cache-hit rate — per request, with custom metadata.
 - **Cost control:** cache deterministic prompts (free), rate-limit to stop abuse, track spend.
-- **Resilience:** automatic **retries / fallback** across models or providers (routing: Auto Router, model aliases, dynamic routes).
+- **Resilience:** automatic **retries / fallback** across models or providers (routing: Auto Router, model aliases, dynamic routes, multi-provider routing). The old **Universal Endpoint** (array of provider steps; `configuration/fallbacks` page) is **deprecated** (use dynamic routes for fallbacks/retries) but still works. `configuration/fallbacks`, `usage/universal` and `evaluations` still return 200 on 2026-12-09 (no redirect) but are absent from `llms.txt` (checked against the live `ai-gateway/llms.txt`); **Evaluations** is deprecated and unsupported for new accounts (its page says so).
 - **Governance:** guardrails (content filtering) and DLP (PII detection) on prompts/responses.
 - **Simpler keys:** Unified Billing (pay through Cloudflare, no provider key) or BYOK (store keys).
 - **Not** a model host — that's Workers AI. AI Gateway sits *in front of* providers, including Workers AI.
@@ -55,6 +55,11 @@ The whole product is "point your existing client at the gateway." Entry shapes:
 ## Key features (controlled via `cf-aig-*` headers or dashboard)
 - **Caching** — `cf-aig-cache-ttl` (60s–30d), `cf-aig-skip-cache`, `cf-aig-cache-key`; check
   `cf-aig-cache-status` (`HIT` or `MISS`). Cuts cost+latency on repeat prompts.
+- **Prompt caching** (`ai-gateway/features/prompt-caching/`; different from response caching — the model still generates): for **Anthropic** models on `/ai/v1/chat/completions`, `/ai/v1/responses` and `/compat/chat/completions`
+  the gateway turns OpenAI fields into `cache_control` breakpoints; OpenAI models get the fields unchanged. `prompt_cache_options.mode`: `implicit` (gateway adds breakpoints every request — end of system prompt + end of prompt),
+  `explicit` (only parts carrying `prompt_cache_breakpoint`), unset (added only if reuse is signalled: `prompt_cache_key`, `cf-aig-session-id`/`x-session-affinity`, agent-tool session header, or an earlier assistant/tool message). `prompt_cache_options.ttl`: `30m` → 5 min, `12h` → 1 h (costlier to write).
+  Max 4 breakpoints (extras dropped, oldest message first); images/files/audio can't carry one. Any native `cache_control` in the request makes the gateway ignore the OpenAI fields; `/ai/v1/messages` passes Anthropic caching through. Usage: `usage.prompt_tokens_details.cached_tokens` / `cache_write_tokens` / `cache_write_1h_tokens`
+  (Responses: `input_tokens_details`). **Workers AI** ignores these fields (automatic prefix caching; `x-session-affinity` raises hits, `cf-aig-session-id` does not).
 - **Rate limiting** — fixed or sliding window; returns `429` when exceeded.
 - **Routing** (dashboard: gateway → **Routing**; `ai-gateway/features/routing/`, 2026-11-04 reorg of the old
   `auto-router/` and `dynamic-routing/` roots; no app-code change; `model-aliases`):
@@ -65,16 +70,26 @@ The whole product is "point your existing client at the gateway." Entry shapes:
     `options.routing` (`algorithm`). Call via `/ai/run` with `cf-aig-gateway-id`. Limits: 100 aliases/gateway,
     1–50 models each, name 1–64 chars, no alias-of-alias, **no x402**. Errors: `404` `Model not found`,
     `400` `has no available models`, `503` temporarily unavailable.
+  - **Multi-provider routing** (`.../routing/multi-provider-routing/`, 2026-12-02): lets a request for a model use **every provider that serves it** (e.g. Claude on Anthropic or Google Vertex AI), failing over if one is unhealthy.
+    Off = primary provider only. **On by default for gateways created on/after 2026-12-09**; older gateways stay off until enabled (Settings → *Multi-Provider Routing*, or `PUT` gateway with `multiprovider_enabled` set to `true` in the body).
+    Not governed by the setting: requests naming providers via `cf-aig-allowed-providers` (comma list; `400` if none serve the model) and model aliases (always all providers). Preference headers: `cf-aig-provider-order` (try first, in order; unlisted providers stay as fallback)
+    and `cf-aig-provider-sort` (value `price`; order the rest by input/output token price). Provider IDs = slugs in the dashboard model catalog; headers can ride `options.extraHeaders` on `/ai/run`. The response doesn't name the provider — read `provider` in the log (`cf-aig-log-id` header).
   - **Dynamic routes** (`.../dynamic-routing/`, + `json-configuration/`, `usage/`) — versioned flow of nodes
     (Start, Conditional, Percentage, Model, Rate Limit, Budget Limit, End); `model: "dynamic/{route}"`,
     OpenAI chat-completions shape only (else `400`). Callable via `/ai/v1/chat/completions`, the AI binding or
     `/compat/chat/completions`; **not `/ai/run`** (`400` code `7003`). Scoped per gateway: set `cf-aig-gateway-id`
     (REST/binding) or default gateway → `404`. Needs authentication on + BYOK keys. Response headers `cf-aig-model`, `cf-aig-provider`.
+- **Policies** (`ai-gateway/features/policies/`, changelog 2026-12-04; gateway → **Policies**) — identity-based allow/block and spend caps; **replace the deprecated Spend limits** (`features/spend-limits/`; both are enforced while both are configured, so a request must pass both).
+  Each policy = **Who** (Everyone / User by email / Email domain / Actor bucket e.g. `user:{cf.user.id}`, `user:{metadata.user_id}`) + **Resources** (models with `*` wildcard that doesn't cross `/`, providers, or one provider + models) + **Action** (allow until capped / allow without a cap / block) + optional CEL **condition** over `cf.user.id`, `cf.user.email`, `cf.user.groups`, `cf.common_name`, `cf.custom.<claim>`, `cf.country`, `metadata.<key>` (model/provider not available in conditions).
+  Caps reset on UTC calendar windows (hourly, daily, weekly Monday, monthly). Evaluation: block wins; every applicable budget bucket must be under its limit → `429` `Spending limit exceeded`; no matching policy → `403` `Access denied by policy`.
+  **🚨 The first policy turns on default-deny** (unmatched requests get `403`) — add a catch-all cap/allow for **Everyone** first. Cached responses skip caps but not blocks; unresolved `cf.user.groups` → `503`; other evaluation failures allow traffic.
+  Dashboard changes are staged then **Publish** (up to 15 min to propagate; delete is immediate); **Test policies** simulates a request. API: `…/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies` (GET/POST/PATCH/DELETE, applied directly), `action` `{"type":"no-limit"|"block"|"limit"}` (`block` + `"except": true` = allowlist; limit needs `amount` USD, `period`, `"technique": "named-interval"`). **Max 100 policies/gateway** (`403` beyond). `metadata.*` is client-set and unverifiable; use Access for verified identity. Cost is estimated; no remaining-budget headers.
 - **Guardrails** — flag/block prompts+responses (`@cf/meta/llama-guard-3-8b` on Workers AI, billed as Workers AI tokens).
 - **DLP** — **flag or block** (no redaction) PII/financial/health matches; free, shares Cloudflare One profiles.
 - **Logging & analytics** — full request logs (prompt, tokens, cost, duration, metadata); Logpush export (account dataset
   ai_gateway_events, fields at developers.cloudflare.com/logs/logpush/logpush-job/datasets/account/ai_gateway_events/). Log and request IDs are UUIDv7 since 2026-10-08.
-- **Custom metadata** — `cf-aig-metadata` (max 5 flat entries) for per-request tagging/filtering.
+- **Custom metadata** — `cf-aig-metadata` (**max 10 flat entries, 12,288 bytes** since 2026-11-30; was 5) for per-request tagging, log filtering, spend limits and dynamic-route conditions. Values: string/number/boolean (no objects). Extra entries are dropped (first 10 kept; over 12 KB → entries removed from the end);
+  gateway-added keys such as `cf.user_id` don't count toward either limit.
 - **Custom costs** — `cf-aig-custom-cost` with `per_token_in`/`per_token_out`, plus (2026-09-09)
   `per_cache_read_token`/`per_cache_write_token`; one cache rate set → the other defaults to `per_token_in`;
   cache tokens are de-duplicated whether the provider counts them inside input or separately.
@@ -147,7 +162,7 @@ Free to all AI Gateway customers, **no setup** — it reads traffic already flow
   credential rejected by the provider → HTTP `503`.
 - `cf-aig-collect-log: false` disables logging for a request; `cf-aig-collect-log-payload: false` keeps the log
   but drops bodies. (No log-delay figure is published — the previous "30–60s" here had no source; removed.)
-- Metadata is **flat only** (no nesting), max 5 entries.
+- Metadata is **flat only** (no nesting); entries beyond 10 (or 12 KB) are silently dropped.
 
 ## Pricing & limits
 > ⚠️ Pricing/limits change — verify live (`developers.cloudflare.com/ai-gateway/reference/pricing/`
@@ -159,7 +174,7 @@ Free to all AI Gateway customers, **no setup** — it reads traffic already flow
 - **Logpush** (all plans): billed per Logpush pricing (volume exported and transformed) — the old "10M requests/mo then $0.05/million" line is gone from the AI Gateway page.
 - **Log storage:** first gateway created on/after **2026-09-24** → Workers Logs pricing and retention; earlier gateways → Legacy Logs.
 
-**Key limits:** cacheable request **25 MB** · cache TTL **1 month** · custom metadata **5/request** ·
+**Key limits:** cacheable request **25 MB** · cache TTL **1 month** · custom metadata **10 entries and 12,288 bytes/request** ·
 gateways **10/account free, 20 paid** · gateway name **64 chars** · Legacy Logs only: storage rate **500 logs/s/gateway**,
 stored **100k/account free, 10M/gateway paid**, **10 MB/log** (datasets limit no longer on the limits page) ·
 Unified Billing rate **200 req/60s/gateway** (`429`; BYOK exempt) · Logpush jobs **4/account**, **1 MB/log**.

@@ -98,6 +98,7 @@ Health checks come **from Cloudflare's edge to your origin**, so origins must al
   region-specific reachability failures. Unset keeps global-only. China Network / FedRAMP High regions need separate approval.
 - Endpoint in multiple pools with different weights → actual share differs from any single pool's %.
 - Health monitors ≠ **standalone Health Checks** (separate product).
+- **Analytics with Customer Metadata Boundary = EU (changelog 2026-11-30):** request analytics and endpoint health events are now stored and served from the EU, so the Load Balancing Analytics views (Overview, Latency, Logs) are populated; before, EU-boundary accounts saw empty views. Range before the change may be incomplete. Datasets: `loadBalancingRequestsAdaptive`, `loadBalancingRequestsAdaptiveGroups` (zone), `lbHealthEvents`, `lbHealthEntitiesGroups` (account) — `load-balancing/reference/load-balancing-analytics/`.
 
 ## Pricing & limits
 > ⚠️ Pricing is volatile — verify in-dashboard (`dash.cloudflare.com → Traffic → Load Balancing`) and

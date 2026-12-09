@@ -1,6 +1,6 @@
 # API reference — pages
 
-> Exact REST endpoints for **pages**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 26 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **pages**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 27 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -33,3 +33,4 @@
 - `POST /pages/assets/check-missing` — Check missing assets  · required:   · body: hashes:string[]
 - `POST /pages/assets/upload` — Upload asset  · required:   · body: (no required fields)
 - `POST /pages/assets/upsert-hashes` — Upsert asset hashes  · required:   · body: hashes:string[]
+- `POST /pages/webhooks/deploy_hooks/{deploy_hook_id}` — Trigger deploy hook  · required: deploy_hook_id

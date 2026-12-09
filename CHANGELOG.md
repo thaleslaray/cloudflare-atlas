@@ -12,6 +12,116 @@ One entry per pass. Newest first.
 
 ---
 
+## 2026-12-09
+
+**Refresh pass on the 2026-12-07 weekly check: 24 product files in the first sweep and 10 in a second one, by five Sonnet agents on disjoint sets (~1.23 M tokens); the main session coordinated, spot-checked and ran the gates. Copies were in sync before starting (`diff -rq -x .git` clean).**
+
+**Detected (2026-12-07).** live=112 / known=112, no structural drift. No new multi-page subtree; 5 gone (`ai/models/bria/{fibo-edit-1.5,fibo-generate-1.5,remove-background,v-rmbg-3.0}`, `ai/models/unbiased`). 17 single-page additions (9 of them `cloudflare-one/*/cli-commands`). 40 new NOT FOUND tokens, blindness up in `ai-gateway`, `turnstile`, `workers`. Internal health of `references/api/` did NOT run.
+
+**Root cause of most of the noise (tooling, not content).** The 2026-12-03 pass closed with `--spec` pointing at a session scratchpad file. That directory was deleted, so (a) the internal health check could not run and (b) `verify-products`, which confirms `METHOD /path` tokens against the spec named in `_spec-version.txt`, reported ~20 correct endpoints as NOT FOUND (`GET /cfd_tunnel`, `GET /rum/site_info/list`, `POST /stream/live_inputs`, …). All were checked by hand against the new spec and exist. The verify and probe baselines had also not been re-recorded since 2026-11-27, so the 15 tokens already reviewed on 2026-12-03 and the blindness from that day's additions showed up again as new. **Rule: the spec lives in `../raw/api-schemas/` and `--spec` gets that RELATIVE path, never a temp directory.**
+
+**New product during the pass (2026-12-09).** The close gate reported live=113: **`agent-readiness`** appeared after the 2026-12-07 check (4 pages, last modified 2026-12-08/09). Curated by the main session from all four pages.
+
+**Curated**
+- `agent-readiness.md` NEW, 102 lines — the per-domain `site_insights_sharing` setting (on by default), what metadata is shared at domain and page level, `Cloudflare-Verifier`, dashboard / `cf` / API / Terraform, limits of what it promises. No pricing page listed. `SKILL.md` catalog + `_known-products.txt` updated (98 / 113).
+- `ai-gateway.md` 181→186 — Policies (`features/policies/`): replaces the deprecated Spend limits, who/resources/action/CEL condition, block wins, first policy turns on default-deny, `403` / `429` bodies, up to 15 min to propagate, 100 policies per gateway.
+- `ai.md` 88→90 · `workers-ai.md` 207 — model catalog re-measured: 327 pages (76 `@cf` + 251 third-party in 35 slugs); `unbiased` and four Bria pages recorded as removed; `recraft-ai`, `z-ai`, `kwaivgi`, `deepseek-ai` added.
+- `stream.md` 98→99 — binding `clip`, `generateToken(...)`, `captions.get`; event subscriptions through Queues (14 event types); two example pointers.
+- `browser-run.md` 190→191 — Kitesurf 2026-12-04 (changelog-only, labelled).
+- `workers.md` 189→190 · `durable-objects.md` 145→146 — self-hosted `workerd` clustering (EXPERIMENTAL, changelog-only); tokens split so the gate can match them.
+- `r2.md` 92→96 — default bandwidth limit (100 Gbps up / 100 Gbps down, throttling, `429`); **Standard storage price change $0.015 → $0.0185 / GB-month** (new pay-as-you-go 2027-01-01, existing 2027-03-15), spot-checked on `r2/pricing/`.
+- `basin-catalog.md` 87→88 — object-level RBAC. `basin-sql.md` 97→98 — JSON functions up to 16 MiB. `k2.md` 95→96 — Consume latency (changelog-only).
+- `tunnel.md` 152→153 — disconnect replicas (dashboard, `DELETE …/cfd_tunnel/{tunnel_id}/connections`, `cf tunnels connections cleanup`).
+- `fundamentals.md` 120→127 — account recovery after losing the 2FA device.
+- `turnstile.md` 124 — China block made auditable (`challenges.cloudflare-cn.com`, `"region": "china"`); "10x faster" and WCAG wording attributed to their only source.
+- `network-quality.md` 119→126 — API reference found at `api/network-quality/` (the `api/resources/network_quality` path is a 404 as markdown); permission names from both sources; still private beta, no pricing page listed.
+- `load-balancing.md` 121→122 — analytics with Customer Metadata Boundary EU. `key-transparency.md`, `tenant.md` — endpoints re-read and confirmed.
+
+**Second sweep, same day (two more Sonnet agents).** The post-close phase 1 found tokens gone from the live pages in files the pass had not touched — docs changed on 2026-12-08/09. Fixed instead of deferred:
+- `agents.md` 207→206 · `think.md` 189→186 — **Pi 1.8** (`~1.8.0`, Agents SDK 0.35; Pi 1.6/1.7 cannot open the new session format, never roll back to 0.34), OpenCode 2.4 (`@opencode/sdk` / `@opencode/plugin` `^2.2.3`, `automations: false`), **AI SDK v7 only** (`ai@^7`, `@ai-sdk/react@^4`, `@ai-sdk/provider@^4.0.22`), `ai.decision()` for Clef, `Browser Rendering` → `Browser Run`.
+- `cf.md` 84→90 — **GA 2026-12-08** (`cf@latest`, `cf self-update`), feedback command rewritten (`cf feedback send --schema-version 1 …`), renames since beta, API docs now at `api/<name>/`.
+- `registrar.md` 110→121 — API section rebuilt on the live reference: list/get registrations, `PATCH` (`auto_renew` only), transfer check and transfer-in, 500-domain cap, token permission names.
+- `containers.md` 155→161 — snapshots list/get/delete (`cf containers snapshots …`), keyless `cf containers ssh`.
+- `r2.md` 96→101 — legacy `…/custom_domains` routes deprecated 2026-11-23, end of life 2027-06-30, replacement `…/domains/custom`.
+- `d1.md` 109, `pulumi.md` 103→104 (provider v6.25.0; deprecated `Record` / `WorkerDomain` / `WorkerScript`), `speed.md` 126→128, `fundamentals.md` 127.
+
+**Corrections (errors that would have shipped)**
+- `cf.md`: "never run `cf dev`/`build`/`deploy` in an unmigrated Wrangler project, it rewrites package.json silently" is wrong now — `cf` asks before running `cf migrate`, or stops without modifying files in CI.
+- `registrar.md`: "no transfer through the API" is stale; the reference has transfer-check and transfer-in.
+- `containers.md`: "No list API" for snapshots is stale.
+- `agents.md` / `think.md`: `ai@^6` / `@ai-sdk/react@^3` dual range and Pi `~1.6.1` are no longer on any live page.
+- `speed.md`: `smart-placement/` was presented as a docs path; `speed/smart-placement/` is a 404 (live page: `workers/configuration/placement/`).
+- `pages.md`: `npx wrangler types --path='./functions/types.d.ts'` → `npx wrangler types ./functions/types.d.ts` (positional; spot-checked live).
+- `hyperdrive.md`: "no dashboard yet" for custom CA / client certificates was stale — the VPC Service TLS settings are in the dashboard.
+- `realtime.md`: TURN key path `/:account/calls` is gone → **Realtime > TURN Server** (`/:account/realtime/turn`), `POST /accounts/{id}/calls/turn_keys`.
+- `waf.md`: "a Logpush Worker" → Cloudflare's sample `matched-data-worker` acting as an S3-compatible Logpush destination.
+- `support.md`: "Never share" → the page says "Do not share".
+- `workers.md`: "Workers changelog lists the flag from 2026-11-02" (Temporal) had no source and was removed; the flags page and the post both say 2026-12-01.
+- `ai.md` / `workers-ai.md`: stale counts (296 pages / 199 third-party) and the `unbiased` provider row.
+
+**API reference moved upstream (found by the close gate, 2026-12-09).** `developers.cloudflare.com/api/resources/<name>/` now 301s to `api/<name>/` with new slugs. Nine pointers re-pointed to the live target, each checked for 200: `api-shield` (`api_gateway` → `api/web-assets/`), `moq` (→ `api/realtime/moq/relays/`), `security-center` (→ `api/intel/`), `email-service` (→ `api/email-sending/methods/send/`), `client-side-security` (`page_shield` → `api/client-side-security/`), `waiting-room` (→ `api/waiting-rooms/`), `stream` (→ `api/stream/`), `web-analytics` (→ `api/rum/`), `registrar` (→ `api/registrar/`). Only the URLs were changed; the pages behind them were not re-read.
+
+**API re-sliced** from `../raw/api-schemas/openapi-2026-12-09.json` (sha256 `a716aa74…`; 2,487 paths). With the spec readable again the health gate ran and reported **in-scope gap 0 → 16**: operations under roots no slice had a seed for. 15 were seeded and sliced — `d1` +5 (`/d1/insights/*`), `workers-ai` +4 (`/ai/v1/{chat/completions,embeddings,messages,responses}`), `workers` +3 (`/workers/observability/agents/traces*`), `browser-run` +2 (`/browser-rendering/script*`), `hyperdrive` +1 (`/hyperdrive/mtls/bind`); `resource-tagging` +1 path came from the re-slice itself. The 16th, `POST /pages/webhooks/deploy_hooks/{deploy_hook_id}` (unscoped path), was seeded into `pages` too: in-scope gap back to 0.
+
+**Gates.** After the close, phase 1 was run again. The remaining NOT FOUND tokens are changelog-only (workerd, K2, Kitesurf), pages outside the product corpus (`api/network-quality/`, `workers-vpc/…/terraform/`, `recraft-ai/*`), curl-form endpoints (`tenant` `POST /users`, key-transparency) and the intentionally named removed models.
+
+**Deferred**
+1. Cloudflare One CLI commands (9 new `cli-commands` pages): out of this catalog's scope (sibling `cloudflare-one` skill) — not checked whether the sibling covers them.
+2. Removed Bria / `unbiased` models: no page says renamed or deprecated; recorded as removed with no documented successor. Workers AI deprecations not searched entry by entry.
+3. `workers.md` / `durable-objects.md`: workerd clustering comes from the changelog post only; `workerd.dev` pages not read. Test-server minimum Wrangler version still not on any page read.
+4. `ai.md`: vendor-row descriptions not re-read (only counts and slugs).
+5. `r2.md`: how to raise the bandwidth limit differs between the changelog (request form) and the limits/pricing pages (Sales / account team); both recorded.
+6. `network-quality.md`: API reference is served from a mirror host with schema version `2027-04-01.air`; `bytes` minimum is 1 in the guide and 0 in the schema.
+7. `fundamentals.md`: 2FA recovery wait is "default 24 hours"; variation per account unknown. `cf tunnels …` and `cf network-quality …` commands quoted from docs, not run.
+8. `_curation-guide.md` over-cap table: line counts bumped for 7 files, but the "why it stands" text was not extended; `fundamentals.md` (127), `turnstile.md` (124), `load-balancing.md` (122), `ddos-protection.md` (121) are over 120 with no row.
+9. Not curated: `agent-setup/antigravity-cli`, Cloudflare One Client releases and Linux package repository, `use-cases/…/protect-traffic-post-quantum-encryption`, Cloud Workload Security on Google Cloud, WAN static-route redistribution to BGP, Unified Routing rate limiting, BYOIP own ASN, Rules items from 2026-12-03 item 7.
+10. `agent-readiness.md`: recipients are not named on the pages; `site_insights_sharing` is absent from the 2026-12-09 OpenAPI spec (endpoint taken from the docs page); `cf zones settings …` quoted, not run.
+11. Changelog 2026-12-07..09, still NOT curated after the second sweep: Artifacts shallow fork, Security Center security.txt Terraform, RUM in Zaraz, API Shield Schema analytics (beta), Basin SQL latency (up to 65%), WAF prompt-injection detection update, Gateway device targeting.
+12. From the second sweep: no live page states which AI SDK majors `@cloudflare/ai-chat` and `@cloudflare/codemode` accept (the files say to verify before pinning v6); Think's default model id on the live page (`@cf/deepseek-ai/deepseek-v4.1-flash-1017`) was not compared with `think.md`; Pi fix-forward version differs (live page "0.35.0 or later", changelog "0.35.1"); Registrar transfer-in body and extensions schema not read in full, and the guide and the API reference disagree on transfers and extension coverage (both recorded); Pulumi `Worker` / `WorkerVersion` checked by page existence only; `cf.md` beta-era lines (beta.13, beta.29, Wrangler 4.160.0) not re-verified.
+13. Carried over unchanged from 2026-12-03: items 1, 6 (RealtimeKit pages, `agents/examples/chatgpt-app`, `sandbox/coding-agents/gemini-managed-agents`, Workers AI `decision-models`), 8 and 9 (endpoints in `email-service.md` / `email-routing.md` / `workers.md` vs paths removed upstream). Items 2, 4, 5 are closed by this pass; item 3 is partly closed (see 3 above).
+
+---
+
+## 2026-12-03
+
+**Refresh pass on the 2026-12-03 weekly check: 1 new file and 6 files curated by three Sonnet agents on disjoint sets (~570 k tokens); the Opus session coordinated, reviewed and ran the gates.**
+
+**Tooling fix first.** The weekly check had hung for 25+ minutes on 2026-11-30: this Mac's IPv6 route to Cloudflare blackholes (`SYN_SENT`), and Python's `urllib` tries IPv6 first with a 30 s timeout per address, so `pagediff.py`, `verify-products`, `check-doc-urls` and `probe-blindness` looked hung (`curl` falls back to IPv4 fast and worked). All four now sort `getaddrinfo` results IPv4-first (IPv6 stays as fallback). Both copies patched; the run now completes in ~3 minutes. `refresh` piped through `head` also hides progress — run it without a pipe.
+
+**Detected (2026-12-03).** live=112 / known=111: **`network-quality`** is new (6 pages, private beta). New subtrees: `ddos-protection/advanced-ddos-systems/programmable-flow-protection` (+17; the old `overview/` path was moved, not removed), `workers/testing/test-server` (+7), `waf/payload-logging/configuration` (+4). 29 subtrees gone, mostly `pages/*` guides and `fundamentals/organizations/*`.
+
+**Curated**
+- `network-quality.md` NEW, 119 lines — client-to-Cloudflare speed/latency/jitter tests, token flow through your own service, measurement endpoints. Private beta, no public pricing; the per-account token rate is not published.
+- `ddos-protection.md` 102→121 — Programmable Flow Protection section.
+- `waf.md` 164→170 — payload logging configuration; stale 301 link fixed.
+- `workers.md` 178→189 — test server, Temporal, `fetch_redirect_error`, three migration/integration guides.
+- `ai-gateway.md` 171→181 — multi-provider routing, prompt caching, metadata limit corrected to 10.
+- `turnstile.md` 117→124 — Turnstile in China; Spin GA date restored; WCAG level corrected.
+- `ssl.md` 135→139 — OCSP stapling.
+- `SKILL.md` catalog + `_known-products.txt` gain `network-quality`; coverage line updated (97 / 112).
+
+**Corrections (errors that would have shipped)**
+- `ai-gateway.md`: custom metadata limit was 5 entries; the live page says 10 entries / 12,288 bytes (three places).
+- `network-quality.md`: the agent's "Not for …" bullet (origin monitoring, Zero Trust posture) was its own inference and was removed; only "private beta" is on the pages.
+- `ddos-protection.md`: "No Terraform resource is documented" was reworded to say which pages were read, so it cannot be read as "none exists".
+
+**Gates.** `check-pointers` clean (121), `check-doc-urls` clean (330, no 404 or 301). `verify-products` reports 15 new NOT FOUND tokens. Checked live: `multiprovider_enabled` and `cf-aig-provider-sort` (ai-gateway), `u8..u64` and the four error codes `8888/1027/1029/1004` (ddos-protection, on the API page, not the PFP subtree) and `A-Z a-z 0-9 _ . : -` (network-quality) are all on the pages — the gate misses table and list formatting. "No pricing page exists" is an absence claim. The 5 tokens in `cf.md` (`2026-07-28`, `--field key=value`, `16 KiB`), `log-explorer.md` (`1.56`) and `realtime.md` (`/:account/calls`) come from 2026-11-17/27 edits, not this pass, and were not re-judged.
+
+**Deferred**
+1. `ddos-protection.md`: PFP pages `write-programs`, `test-programs`, `troubleshooting`, `helper-functions`, `program-interface` and the example programs were not read — no helper signatures; Terraform support unchecked.
+2. `waf.md`: payload-logging `command-line` / `matched-data-cli` pages not re-checked; Advanced TCP/DNS/PFP "Magic Transit only" line left as it was.
+3. `workers.md`: test-server minimum Wrangler version not stated; `cf migrate` behaviour copied from docs, not run; 2026-11-28 redirect changelog post has no body (details come from the compat-flag pages).
+4. `turnstile.md`: changelog "10x faster" claim attributed, not verified; WCAG AAA comes only from the plans page.
+5. `ai-gateway.md`: `configuration/fallbacks`, `evaluations`, `usage/universal` still return 200 but are not in `llms.txt` — unclear whether intentional or about to be removed.
+6. Routine new pages not curated: RealtimeKit (`codec-support`, `notifications`, `overrides`, `picture-in-picture`, `view-modes`), `agents/examples/chatgpt-app`, `sandbox/coding-agents/gemini-managed-agents`, `reference-architecture/.../connect-offices-with-cloudflare-wan`, Cloudflare One `magalu-cloud-saas` and macOS network-extension MDM, Workers AI `decision-models` and the new model pages (`gemini-4-neon`, `flux-fill-pro`, `lightricks/*`, `z-ai`).
+7. Changelog items seen, not curated: R2 default bandwidth limit, BYOIP own ASN, Cloud Workload Security on Google Cloud, WAN static-route redistribution to BGP peers, Unified Routing rate limiting, Load Balancing analytics with Customer Metadata Boundary EU, Rules (IP/ASN lists in response filters, multipart part headers, response cookies, HMAC storage signing).
+**API re-sliced (closes the 2026-11-27 item 18).** New spec downloaded 2026-12-03 and validated against the previous one (no slug lost coverage); 675 operations documented. Added paths: ai-gateway +6, workers +3, images +2, mesh +2, r2 +2, durable-objects +1, pipelines +1, resource-tagging +1, zone-settings +1. **Removed upstream: email-service −8 paths, email-routing −4, workers −2** — the product files for those were not re-read against the removals (see Deferred 9).
+
+8. Carried over unchanged from 2026-11-27: items 1–6, 8–17 of that Deferred list (item 7 stays closed). Item 18 (API re-slice) is closed by this pass.
+9. `email-service.md` / `email-routing.md` / `workers.md`: re-check any endpoint they cite against the paths removed upstream in the 2026-12-03 spec (email-service −8, email-routing −4, workers −2).
+
+---
+
 ## 2026-11-27
 
 **Refresh pass on the 2026-11-26 weekly check: 18 product files curated by three Sonnet agents on disjoint sets (~720 k tokens). Copies were in sync before starting (`diff -rq -x .git` clean; installed at `bb1cea2`).**

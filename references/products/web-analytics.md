@@ -107,4 +107,4 @@ curl -X POST "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/rum/site
 - Exact endpoints with required parameters: `references/api/web-analytics.md` (13 operations, sliced
   from the OpenAPI spec — they live under the `rum` root, which is why no slice claimed them before
   2026-08-17). Request/response **bodies** are still not mirrored: verify shapes against
-  `/api/resources/rum`.
+  `/api/rum/`.

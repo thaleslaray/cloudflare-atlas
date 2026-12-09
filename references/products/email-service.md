@@ -147,7 +147,7 @@ the [Limit Increase form](https://forms.gle/eX6pXvit1wBv77Yw5)). Verify on
 ## Going deeper
 - Official `cloudflare` skill ships `cloudflare-email-service` — use it for full API/patterns.
 - Examples: magic-link, signup flow, attachments, recipients → `email-service/examples/email-sending/`.
-- REST OpenAPI: `developers.cloudflare.com/api/resources/email_sending/methods/send/`.
+- REST OpenAPI: `developers.cloudflare.com/api/email-sending/methods/send/`.
 - Local dev: `email-service/observability/local-development/sending/` (and `/routing/`); events: `email-service/reference/event-subscriptions/`; product changelog: `email-service/platform/changelog/`.
 - Concepts: deliverability, email-authentication, suppression triggers/expiry under
   `email-service/concepts/`. Managing the list (dashboard, CSV/JSON/TXT import, API) lives at

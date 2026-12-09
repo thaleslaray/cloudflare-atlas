@@ -20,7 +20,7 @@
   Voice (`@cloudflare/voice` ≥0.4.0, 2026-09-11, changelog only): each turn emits `turnmetrics` with an
   `outcome` (`completed`, `no_output`, `model_error`, `tts_error`, `aborted`…) and per-stage timings (overlapping, **not additive**).
 - One agent instance **per user / conversation / entity**, addressed by a stable name.
-- Pairs with: Workers AI (models), Workflows (durable steps), Browser Rendering, MCP tools, Vectorize (RAG).
+- Pairs with: Workers AI (models), Workflows (durable steps), Browser Run, MCP tools, Vectorize (RAG).
 - **Not** for: stateless request/response (→ plain Workers); a managed cross-conversation memory
   service you don't want to build (→ **agent-memory**, see note below); raw key-value (→ kv).
 
@@ -108,12 +108,13 @@
 **Runtime vs harness:** the runtime (Lifecycle from `agents/lifecycle`, `routeAgentRequest()`, capabilities
 attached with `lifecycle.use()`, observability) answers *where the agent lives and stays durable*; the
 **harness** is the per-turn loop. Per `agents/harnesses/` (compare table: runs-in / durability / Computer): **Pi** (the docs' recommended start for a new
-agent), **OpenCode** (experimental, `OpenCodeHarness`, `@opencode/sdk@2`), **Think** (`products/think.md`, Experimental), Flue (external, `flueframework.com`, built on Pi), **Claude Code** / **Codex** / **Exo** / **Nanocode** / **Self-modifying** (below), or
+agent), **OpenCode** (experimental, `OpenCodeHarness`, `@opencode/sdk@2` + `@opencode/plugin@2`, optional peers `^2.2.3`; SDK 0.35.1 tested with OpenCode 2.4.3; on OpenCode ≥2.4.0 set `config: { automations: false }`, and with `this.ai.plugin` models set `models: { fetch: false, snapshot: false }`; OpenCode changes its stored tables on first start, **cannot be undone — never roll back OpenCode**), **Think** (`products/think.md`, Experimental), Flue (external, `flueframework.com`, built on Pi), **Claude Code** / **Codex** / **Exo** / **Nanocode** / **Self-modifying** (below), or
 your own loop on the runtime (`harnesses/build-your-own/`). `PiHarness` is from `agents/harness/pi` (singular), a Lifecycle capability;
 Pi Durable owns loop, transcript and recovery in the DO's SQLite (`pi_` tables); a Lifecycle job alarm restarts an evicted object. Install `agents` + `@earendil-works/pi-durable` + `pi-ai` + `pi-schema` + `chord`:
-optional peers `~1.6.1` (agents ≥0.34.0; one Pi minor per release); after a conversation runs on 1.6, **roll forward,
-never back** to Pi 1.5 (its tool calls/model requests are blocked). `session.watch()`, `session.continue()` re-runs without a new message.
-**Tools that wait** (0.34.0): a tool returns a tool park `{ kind: "sleep", signals, until }` (or `{ kind: "wait", on, policy }`) instead of a result and Pi re-runs it on a signal or deadline,
+optional peers at `~1.8.0` (Agents SDK 0.35 uses Pi 1.8; each `agents` release supports one Pi minor). **No going back:** the first time a DO starts on Pi 1.8,
+Pi changes the stored session-data format; Pi 1.6 and 1.7 cannot open it, so deploying an earlier-Pi SDK makes those objects fail to start — **fix forward on Agents SDK 0.35.0+**, never roll back (0.34 = Pi 1.6).
+Changelog-only (2026-12-08, 0.35.1 needs all four Pi packages at `~1.8.0`): try the upgrade on a **Worker Preview** first (own DO namespace + storage: deploy the old version, use it, then the upgrade); Pi 1.8 refuses an empty `operationId` (or a lone surrogate/NUL) with `StorageRequestError`, and an object already storing one cannot migrate. Upgrade `@cloudflare/ai-chat` 0.12.5 + `@cloudflare/think` 0.25.1 together with `agents` 0.35.1 (stored data updates on first start; rollback unsupported). `session.watch()`, `session.continue()` re-runs without a new message.
+**Tools that wait**: a tool returns a tool park `{ kind: "sleep", signals, until }` (or `{ kind: "wait", on, policy }`) instead of a result and Pi re-runs it on a signal or deadline,
 holding no invocation so the DO can hibernate; deliver with `harness.signal()` (not `pi.signal()`), results `delivered|duplicate|invalid|closed|not_found`.
 `submit()`/`continue()` take `notify` (park on a subagent's `SubmissionSettled`) and `onAbort: "keep"`; a `beforeTool` hook can park for approval (it returns `{ sleep: { signals, until } }`, nested unlike a tool park); `init` seeds a session
 (`harness.root()`, `sessions.create()/fork()`); call `harness.root()` before `harness.pi()`. Pi Durable direct: `RunEndTask` → `HookTask`. Experimental. Needs `nodejs_compat`.
@@ -132,11 +133,11 @@ Cloudflare Sandboxes (`github.com/exoharness/exo`, `exoharness/cloudflare`; no `
 returns the `AgentSession` DO; no `agents/harness/nanocode` export; same `request_id` + different input = `409`; keep SDK Lifecycle on a
 separate Agent (`AgentSession` owns alarm and WebSocket handlers).
 **Model providers** (`agents/models/`): **`createAI`** replaced `workers-ai-provider` and `ai-gateway-provider`
-(2026-10-21; both frozen and deprecated). `agents/models/ai-sdk` needs `ai@^7` + `@ai-sdk/provider@^4`;
-`agents/models/pi-ai` needs `@earendil-works/pi-ai@~1.6.1`. `createAI({ binding: env.AI })`: a `@cf/` id runs
+(2026-10-21; both frozen and deprecated). `agents/models/ai-sdk` needs `ai@^7` + `@ai-sdk/provider@^4.0.22` (v0.35.1+; v0.35.0 accepted `@ai-sdk/provider@^4`);
+`agents/models/pi-ai` needs `@earendil-works/pi-ai@~1.8.0`. `createAI({ binding: env.AI })`: a `@cf/` id runs
 via Workers AI; catalog models and `dynamic/<route>` go through AI Gateway; a vendor model object (e.g.
 `@ai-sdk/anthropic`) is wrapped as `ai(model)`; `fallback` lists, **no provider keys in the Worker**
-(**Unified Billing** or BYOK). Any other string throws `TypeError`. AI Search → `ai-search-provider`.
+(**Unified Billing** or BYOK). Any other string throws `TypeError`. **`ai.decision(modelId, options?)`** (alias `ai.decisionModel()`, v0.35.1+, experimental) returns a model for `experimental_decide`: typed `boolean`/`choice`/`score` questions about one shared state, answered by Workers AI decision models `@cf/cloudflare/clef` / `@cf/cloudflare/clef-flash` (needs `ai@7.0.133`+; `instructions` required per question; `fallback` takes a Workers AI id). AI Search → `ai-search-provider`.
 
 ## Binding & config (`wrangler.jsonc`)
 ```jsonc
@@ -151,9 +152,7 @@ Route with `routeAgentRequest(request, env)` (and `routeAgentEmail` for email). 
 `agents/mcp`, `agents/workflows`, `agents/email`, `agents/lifecycle`, `agents/sessions`, `agents/context`
 (`AgentSearchProvider`), `agents/harness/pi`, `agents/models/ai-sdk`, `agents/models/pi-ai`. There is no ai-react subpath.
 **`useAgentChat` is NOT in `agents/react`** → `@cloudflare/ai-chat/react` (Think: `@cloudflare/think/react`); `AIChatAgent` ships in
-`@cloudflare/ai-chat`, not `agents`. **AI SDK peer range (2026-07-23):** `agents`, `@cloudflare/ai-chat`,
-`@cloudflare/codemode`, `@cloudflare/think` accept `ai@^6` with `@ai-sdk/react@^3` or `ai@^7` with
-`@ai-sdk/react@^4` — **pair the majors**; no forced v6→v7 migration, but `agents/models/ai-sdk` is **v7-only**.
+`@cloudflare/ai-chat`, not `agents`. **AI SDK versions (live docs, 2026-12):** `agents/models/ai-sdk` and Think need **AI SDK v7** (`ai@^7`, `@ai-sdk/react@^4` for React hooks — keep AI SDK packages on matching majors); the `AIChatAgent` install line names no majors, and the live pages no longer state a v6 range for `@cloudflare/ai-chat` / `@cloudflare/codemode` (the 2026-07-23 dual v6/v7 changelog range is superseded for Think — verify before pinning v6). Only `wrapAISDK()` tracing still documents both v6 and v7.
 **Quickstart:** `npm create cloudflare@latest -- my-agent --type=hello-world --lang=ts`, then the Pi packages + `@cloudflare/computer`.
 
 ## Observability: agent traces (2026-08-04)
@@ -187,7 +186,7 @@ workspace; for Linux use Sandbox. `@cloudflare/shell` is deprecated (see `produc
 > other tools) usage. Verify on the live Workers & DO pricing pages before quoting.
 
 **Billed as:** Workers requests/CPU + Durable Objects (requests, duration/GB-s, SQLite storage rows/reads/writes)
-+ whatever models/tools you call (Workers AI, AI Gateway, Browser Rendering...). **A paid plan is not
++ whatever models/tools you call (Workers AI, AI Gateway, Browser Run...). **A paid plan is not
 required** for a SQLite-backed agent: SQLite-backed Durable Objects run on Workers Free too (free-tier
 daily caps apply, and exceeding one fails that operation). Key-value-backed DOs are the paid-only case.
 

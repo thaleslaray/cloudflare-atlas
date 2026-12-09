@@ -10,6 +10,7 @@
 - API auth (tokens, keys)
 - API deprecations (live watch list)
 - Request flow (reverse proxy)
+- Account recovery (lost 2FA)
 - Markdown for Agents
 - Gotchas
 - Going deeper
@@ -96,7 +97,13 @@ agents/crawlers to consume pages with far fewer tokens.
 - **Enable** per zone in **AI Crawl Control**, or via API `PATCH .../zones/{zone}/settings/content_converter`
   `{"value":"on"}`; scope to subdomains/paths with a Configuration Rule.
 - **Availability:** Pro / Business / Enterprise (+ SSL for SaaS) at no cost. Cap: **6 MiB of decompressed HTML**.
-- Need conversion from outside a CF zone? Use Workers AI `AI.toMarkdown()` or Browser Rendering `/markdown`.
+- Need conversion from outside a CF zone? Use Workers AI `AI.toMarkdown()` or Browser Run `/markdown` (`browser-run/quick-actions/markdown-endpoint/`).
+
+## Account recovery (lost 2FA) — `fundamentals/user-profiles/account-recovery/` (2026-12-03 changelog; page updated 2026-12-04)
+First try another configured 2FA method or a backup code. If neither works, recover the **user profile** without Support; both methods need access to the **sign-in email** (otherwise `dash.cloudflare.com/login-help`).
+- **Device-cookie verification** — on a device/browser you used before: login → 2FA page → **Try recovery** → **Begin recovery** → email code → **Verify device**. **Device verified** → instructions emailed within **3–5 days**, cannot be expedited; on failure try another known device or **Request manual verification**.
+- **Email + billing verification** — **Recovery center** → *I have lost access to my 2FA device* → email code → enter the most recent **successful** payment: exact amount in billing currency, charge date **in UTC**, card last four + expiry or PayPal payer email. Needs a successful card/PayPal payment on your **personal** account (billing of other accounts you joined doesn't count; a saved method with no successful payment is insufficient). No new charge is made.
+- After verification the old 2FA methods are removed after a wait — **default 24 hours** (docs; changelog says 24-hour cooling-off) — and stay active until then; the email carries a **cancellation link** (no sign-in needed) if you didn't ask for it. Wait for the completion email. Afterwards regenerate backup codes. It doesn't reset the password or sign-in email.
 
 ## Gotchas
 - **Token secret is shown once** — store it in a secret manager, never plaintext/committed. Leaked scannable

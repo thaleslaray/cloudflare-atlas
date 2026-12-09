@@ -1,6 +1,6 @@
 # API reference — browser-run
 
-> Exact REST endpoints for **browser-run**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 27 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **browser-run**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 29 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -33,4 +33,6 @@
 - `GET /accounts/{account_id}/browser-rendering/recording/{session_id}/network` — Get network recording data.  · required: account_id, session_id, target
 - `POST /accounts/{account_id}/browser-rendering/scrape` — Scrape elements.  · required: account_id  · body: url:string
 - `POST /accounts/{account_id}/browser-rendering/screenshot` — Get screenshot.  · required: account_id  · body: url:string
-- `POST /accounts/{account_id}/browser-rendering/snapshot` — Get HTML content and screenshot.  · required: account_id  · body: url:string
+- `POST /accounts/{account_id}/browser-rendering/script` — Dynamic Script - execute code and return browser session details.  · required: account_id  · body: code:string
+- `POST /accounts/{account_id}/browser-rendering/script/{session_id}` — Dynamic Script - execute code in an existing browser session.  · required: account_id, session_id  · body: code:string
+- `POST /accounts/{account_id}/browser-rendering/snapshot` — Capture multiple page formats.  · required: account_id  · body: url:string

@@ -103,6 +103,6 @@ Non-Advanced plans get **0** blocking rules and **0** Logpush jobs.
 - No dedicated official `cloudflare` skill reference exists for this product — this file is the primary
   reference. For exact, current numbers prefer the rendered docs under
   `docs-oficiais/pages/client-side-security/`.
-- Full REST API: `developers.cloudflare.com/api/resources/page_shield/` (still named `page_shield`).
+- Full REST API: `developers.cloudflare.com/api/client-side-security/` (was `api/resources/page_shield/` until the 2026-12 API reference move).
 - CSP directive support: `client-side-security/rules/csp-directives/`. PCI DSS mapping:
   `client-side-security/reference/pci-dss/`.

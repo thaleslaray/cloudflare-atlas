@@ -44,11 +44,11 @@ plexi audit --namespace 'whatsapp.key-transparency.v1' --long   # verify signatu
 `audit` reports `Signature verification: success` and `Proof verification: success` when valid.
 
 ## REST API
-Base: `https://plexi.key-transparency.cloudflare.com` (Cloudflare's public auditor remote).
+Base: `https://plexi.key-transparency.cloudflare.com` (Cloudflare's public auditor remote). Paths re-read live 2026-12-09 on `key-transparency/api/{auditor-information,epochs,namespaces}/` — unchanged.
 - `GET /info` → auditor `keys` (public keys, with `not_before` for rotation) + monitored `logs`.
 - `GET /namespaces` → list public namespaces (each `Online` / `Initialization` / `Disabled`).
 - `GET /namespaces/{ns}/audits/{epoch}` → an epoch's `{ digest, timestamp, signature }`.
-- `POST /namespaces` → register a Log (`name`, `public`, `root`, `signature_version`, optional
+- `POST /namespaces` → register a Log (docs list required `name`, `public`, `root`, `signature_version`; the example body omits `public`; optional
   `log_directory` for proof fetching). **mTLS-authenticated.**
 - `POST /namespaces/{ns}/audits` → publish/sign a new epoch (`epoch`, `digest`). **mTLS-authenticated.**
 - `PATCH /namespaces/{ns}` `{ "status": "Disabled" }` → mark a corrupted/lost Log read-only. **mTLS.**

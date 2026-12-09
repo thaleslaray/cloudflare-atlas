@@ -8,6 +8,7 @@
 - When to use (and when not)
 - Config (no Worker binding)
 - Widget (client) + siteverify (server) flow
+- Turnstile in China (Enterprise)
 - Spin — assisted setup + `wrangler turnstile`
 - Gotchas
 - Pricing & limits
@@ -15,7 +16,7 @@
 
 ## When to use
 - Bot protection on **forms, logins, signups, password resets** without CAPTCHA friction.
-- You want a drop-in challenge that runs invisibly (no image puzzles) and is WCAG 2.2 AA compliant.
+- You want a drop-in challenge that runs invisibly (no image puzzles); the plans page lists `WCAG 2.2 AAA compliance` as Yes on Free and Enterprise.
 - **Works off Cloudflare** — embed on any host; traffic doesn't have to go through Cloudflare's CDN.
 - Pairs with: Workers (siteverify backend), WAF/Bots (deeper edge mitigation), Pages (Turnstile plugin).
 - **Not** for: rate-limiting (→ WAF rate limiting), authn/authz (it proves "human", not "who"),
@@ -56,8 +57,14 @@ Turnstile has **no `wrangler.jsonc` binding** — it's two keys from the dashboa
    ```
 Client API: `render` → widget id; `reset` / `remove` / `getResponse(id)` / `isExpired(id)` / `execute`.
 
+## Turnstile in China (2026-12-02, Enterprise)
+Challenges and token validation run on endpoints **inside Mainland China** — docs page `turnstile/get-started/turnstile-in-china/`. The "10x faster" figure and "no China Network subscription required" appear **only in the 2026-12-02 changelog post**, not on the docs page. Included in **Turnstile Enterprise** only (plans page: Turnstile in China — Free `No`, Enterprise `Yes`).
+- Create the widget with **region China** (dashboard, API `"region": "china"` per `widget-management/api/`, or Terraform); **the region can't be changed after creation**.
+- Client script: `https://challenges.cloudflare-cn.com/turnstile/v0/api.js`. Server: `POST https://challenges.cloudflare-cn.com/turnstile/v0/siteverify` (form-encoded `secret` + `response` in the docs example) **from a backend with a Mainland-China source IP** — cross-border validation from outside is unsupported.
+- Customers on the China Network get China-native challenge pages with no config change.
+
 ## Spin — assisted setup + `wrangler turnstile`
-<!-- GA date removed: absent from the docs and the changelog; Spin page last updated 2026-07-23 -->
+Spin is **GA** (changelog 2026-08-10); the dashboard also flags widgets with no matching siteverify traffic (*Fix with Spin*).
 Spin creates the widget for you and hands back sitekey, secret, and a prompt that wires the widget +
 canonical siteverify into the backend you already have. **It deploys no infrastructure** and uses the
 same siteverify endpoint as a hand-rolled setup — the three paths differ only in where the create
@@ -101,10 +108,10 @@ returned by siteverify**, and production must not accept local hostnames.
 > before quoting.
 
 **Free** for essentially all use cases — **unlimited challenges / verification requests**, all widget
-types, pre-clearance, WCAG 2.2 AA. Cost driver on Free is none; the cap is **20 widgets per account**
+types, pre-clearance, `WCAG 2.2 AAA compliance` (plans page, the only source read for the WCAG level). Cost driver on Free is none; the cap is **20 widgets per account**
 and **10 hostnames per widget**, **7-day** analytics lookback.
 
-**Enterprise** (Contact Sales) adds: unlimited widgets, 200 hostnames/widget, any-hostname widgets,
+**Enterprise** (Contact Sales) adds: Turnstile in China, unlimited widgets, 200 hostnames/widget, any-hostname widgets,
 30-day analytics, ephemeral IDs, device fingerprinting, off-label (remove Cloudflare branding).
 
 **Key constraints:** token validity **5 min** · token use **single** · widget size 300×65 (normal), 150×140 (compact),

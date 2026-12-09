@@ -40,7 +40,7 @@ All under `https://api.cloudflare.com/client/v4`.
    `business_address`, `business_email`, `business_phone`, `external_metadata` — each ≤120 chars).
 3. **Grant user access** — either (a) invite the customer: `POST /accounts/{account_id}/members` with
    `email` + `roles` (Administrator role id is `05784afa30c1afe1440e79d9351c7430`), or (b) build your own
-   interface: create a **service user** via `POST /users` and call the API on the customer's behalf.
+   interface: create a **service user** via `POST /users` (body `{"email": "<ID@example.com>"}`, Global API Key headers; response includes `api_key`) and call the API on the customer's behalf — one user per customer to avoid rate limits. **Not enabled by default** — contact Support (`tenant/get-started/`, *Option 2*).
 4. **Create zone** — `POST /zones` with `name` + `account.id` (the customer account from step 2).
 5. **Zone plan subscription** — `POST /zones/{zone_id}/subscription` with `rate_plan.id` (e.g. upgrade
    `PARTNERS_FREE` → `PARTNERS_BIZ`), optional `component_values`, `frequency` (`monthly`/`annual`).

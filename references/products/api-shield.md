@@ -104,5 +104,5 @@ case-sensitive `/graphql`; no fragments or multiple operations; depth/size are s
 ## Going deeper
 - Covered by the official `cloudflare` skill (`references/api-shield/`) — use it for full setup,
   API endpoints, firewall fields, OWASP API Top-10 mapping, and troubleshooting.
-- Exact REST API: `developers.cloudflare.com/api/resources/api_gateway/`.
+- Exact REST API: `developers.cloudflare.com/api/web-assets/`.
 - OWASP API Security Top 10 → mapped in the official skill's `patterns.md`.

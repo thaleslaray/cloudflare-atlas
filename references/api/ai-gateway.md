@@ -1,6 +1,6 @@
 # API reference — ai-gateway
 
-> Exact REST endpoints for **ai-gateway**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 67 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **ai-gateway**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 80 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -14,11 +14,12 @@
 - `POST /accounts/{account_id}/ai-gateway/billing/spending-limit` — Set spending limit (deprecated)  · required: account_id  · body: amount:integer, duration:string, strategy:string
 - `DELETE /accounts/{account_id}/ai-gateway/billing/spending-limit` — Delete spending limit (deprecated)  · required: account_id
 - `POST /accounts/{account_id}/ai-gateway/billing/topup` — Create a top-up  · required: account_id  · body: amount:integer
-- `GET /accounts/{account_id}/ai-gateway/billing/topup/config` — Get auto top-up configuration  · required: account_id
+- `GET /accounts/{account_id}/ai-gateway/billing/topup/config` — Get auto top-up configuration (deprecated)  · required: account_id
 - `POST /accounts/{account_id}/ai-gateway/billing/topup/config` — Set auto top-up configuration  · required: account_id  · body: amount:integer, threshold:integer
 - `DELETE /accounts/{account_id}/ai-gateway/billing/topup/config` — Delete auto top-up configuration  · required: account_id
-- `POST /accounts/{account_id}/ai-gateway/billing/topup/eligibility` — Get top-up eligibility  · required: account_id  · body: (no required fields)
-- `GET /accounts/{account_id}/ai-gateway/billing/topup/limits` — Get account top-up limits  · required: account_id
+- `GET /accounts/{account_id}/ai-gateway/billing/topup/eligibility` — Get top-up eligibility  · required: account_id
+- `POST /accounts/{account_id}/ai-gateway/billing/topup/eligibility` — Check top-up eligibility (deprecated)  · required: account_id  · body: (no required fields)
+- `GET /accounts/{account_id}/ai-gateway/billing/topup/limits` — Get account top-up limits (deprecated)  · required: account_id
 - `POST /accounts/{account_id}/ai-gateway/billing/topup/status` — Check top-up status  · required: account_id  · body: payment_intent_id:string
 - `GET /accounts/{account_id}/ai-gateway/billing/usage-history` — Get usage history  · required: account_id, value_grouping_window
 - `GET /accounts/{account_id}/ai-gateway/custom-providers` — List custom providers  · required: account_id
@@ -53,11 +54,23 @@
 - `PATCH /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/logs/{id}` — Patch Gateway Log  · required: id, gateway_id, account_id  · body: (no required fields)
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/logs/{id}/request` — Get Gateway Log Request  · required: id, gateway_id, account_id
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/logs/{id}/response` — Get Gateway Log Response  · required: id, gateway_id, account_id
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases` — List model aliases  · required: account_id, gateway_id
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases` — Create a model alias  · required: account_id, gateway_id  · body: models:object[], name:string
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}` — Get a model alias  · required: account_id, gateway_id, id
+- `PUT /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}` — Update a model alias  · required: account_id, gateway_id, id  · body: models:object[], name:string
+- `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}` — Delete a model alias  · required: account_id, gateway_id, id
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies` — List policies  · required: account_id, gateway_id
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies` — Create a policy  · required: account_id, gateway_id  · body: action:object, actor:string, condition:string, name:string, resource:object
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}` — Get a policy  · required: account_id, gateway_id, id
+- `PATCH /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}` — Edit a policy  · required: account_id, gateway_id, id  · body: (no required fields)
+- `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}` — Delete a policy  · required: account_id, gateway_id, id
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}/usage` — Get policy usage  · required: account_id, gateway_id, id
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs` — List provider keys  · required: account_id, gateway_id
 - `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs` — Store a provider key  · required: account_id, gateway_id  · body: alias:string, default_config:boolean, provider_slug:string
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Get a provider key  · required: account_id, gateway_id, id
 - `PUT /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Rotate a provider key  · required: account_id, gateway_id, id  · body: secret:string
 - `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Delete a provider key  · required: account_id, gateway_id, id
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}/test` — Check stored provider credentials  · required: account_id, gateway_id, id  · body: (no required fields)
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/routes` — List dynamic routes  · required: account_id, gateway_id
 - `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/routes` — Create a dynamic route  · required: account_id, gateway_id  · body: elements:object[], name:string
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/routes/{id}` — Get a dynamic route  · required: account_id, gateway_id, id

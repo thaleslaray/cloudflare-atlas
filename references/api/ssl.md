@@ -18,4 +18,4 @@
 - `GET /zones/{zone_id}/ssl/universal/settings` — Universal SSL Settings Details  · required: zone_id
 - `PATCH /zones/{zone_id}/ssl/universal/settings` — Edit Universal SSL Settings  · required: zone_id  · body: (no required fields)
 - `GET /zones/{zone_id}/ssl/verification` — SSL Verification Details  · required: zone_id
-- `PATCH /zones/{zone_id}/ssl/verification/{certificate_pack_id}` — Edit SSL Certificate Pack Validation Method  · required: certificate_pack_id, zone_id  · body: validation_method:string
+- `PATCH /zones/{zone_id}/ssl/verification/{certificate_pack_id}` — Update SSL Certificate Pack Validation Method  · required: certificate_pack_id, zone_id  · body: (no required fields)

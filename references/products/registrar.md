@@ -40,7 +40,7 @@
 
 ## Registrar API (beta)
 Search / availability / registration are scriptable (and exposed via Cloudflare MCP). Needs an API token
-with **Registrar write**, a billing profile, and a default registrant contact + accepted Domain Registration Agreement.
+with **Registrar write** (reference names: `Registrar Domains Admin` for create/update/transfer, `Registrar Domains Read` suffices for search/check/get), a billing profile, and a default registrant contact + accepted Domain Registration Agreement.
 - `GET  /accounts/{account_id}/registrar/domain-search?q=...&limit=N` — fast, **cached**, discovery only.
 - `POST /accounts/{account_id}/registrar/domain-check` — queries the registry live; real-time price +
   `registrable`; up to 20 domains/request. **Call this immediately before registering.** Non-registrable
@@ -52,12 +52,22 @@ with **Registrar write**, a billing profile, and a default registrant contact + 
   **Billable and non-refundable** once it completes.
 - **Registration is asynchronous** — poll `GET …/registrations/{domain_name}/registration-status`
   (and `…/update-status` after a `PATCH`) until it settles. Do not treat the `POST` response as done.
-- `GET /accounts/{account_id}/registrar/extensions[/{extension}]` — which TLDs the **API** supports.
-  This is a **subset of the dashboard's**: a domain Cloudflare sells on the site can still come back
-  `extension_not_supported_via_api`. Check before building a purchase flow on it.
-- **Beta gaps that bite later, not at first call:** no renewal, no transfer, no contact update, no
-  premium domains through the API. Those stay dashboard-only, so an automated buying flow still needs
-  a human for the lifecycle.
+- `GET /accounts/{account_id}/registrar/extensions[/{extension}]` — per-extension metadata + JSON Schema
+  for registration/transfer input (cursor-paginated, ETag). Coverage: the guide page says only a **subset**
+  of the dashboard's extensions work in the beta (a dashboard TLD can return `extension_not_supported_via_api`),
+  while the Create Registration reference says the API supports "all extensions supported by the dashboard
+  experience" — the two disagree; rely on `domain-check`'s `reason` before building a purchase flow.
+- **Also in the API reference (`/api/registrar/` → Registrations, Extensions):** `GET …/registrations` (list)
+  and `…/registrations/{domain_name}` (get); `PATCH …/registrations/{domain_name}` (**`auto_renew` only**,
+  `200` or `202` + `…/update-status`); `POST …/domain-transfer-check` (≤10 domains, `.uk` ignores
+  `auth_code`); `POST …/registrations/{domain_name}/transfer-in` (billable, non-refundable except zero-price
+  extensions like `.uk`; needs an existing zone, DNSSEC off, unlocked domain, EPP code) +
+  `GET …/transfer-in-status`. Create: `Prefer: respond-async` → immediate `202`; max **500 domains**/account;
+  `years` defaults to the extension minimum. Each op has a `cf registrar registrations …` CLI form.
+- **Beta limitations as the guide page (`registrar/registrar-api/`) still states them:** renewals, transfers
+  and contact updates "not yet available through the API". The reference above now lists transfer-in and
+  an `auto_renew` PATCH but **no renewal or contact-update operation** — contact changes and renewals stay
+  dashboard-only; premium domains are not supported (`domain_premium`).
 
 ## Account management
 - **WHOIS redaction** — free, on by default where the registry permits; redacts name/email/address.
@@ -105,6 +115,7 @@ fewer) · no IDN/Unicode support · `domain-check` accepts ≤20 domains/request
 
 ## Going deeper
 - No dedicated official `cloudflare` skill ref for Registrar — this file is the primary reference.
-- Full REST API: Cloudflare API docs → `/api/resources/registrar` (Search / Check / Registrations).
+- Full REST API: `developers.cloudflare.com/api/registrar/` (Registrations, Extensions; serves — the old
+  `/api/resources/registrar` link in the guide still points there). Guide: `registrar/registrar-api/`.
 - Rendered docs: `developers.cloudflare.com/registrar/` (get-started, account-options, troubleshooting, faq).
 - Related: **DNS** (required authoritative provider) · **Fundamentals → Manage domains** (move between accounts for non-Registrar domains).

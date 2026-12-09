@@ -3,10 +3,12 @@
   "agents-sdk"
  ],
  "agent-memory": [],
+ "agent-readiness": [],
  "agent-setup": [
   "skills/list"
  ],
  "agents": [
+  "0.34",
   "HookTask",
   "RunEndTask",
   "delivered|duplicate|invalid|closed|not_found",
@@ -16,7 +18,12 @@
   "tts_error",
   "turnmetrics"
  ],
- "ai": [],
+ "ai": [
+  "bria/fibo-edit-1.5",
+  "bria/fibo-generate-1.5",
+  "bria/v-rmbg-3.0",
+  "unbiased"
+ ],
  "ai-crawl-control": [
   "paid-plan",
   "pricing=zone-default | in-band | bypass",
@@ -72,7 +79,20 @@
  "bots": [],
  "browser-run": [
   "1200000 ms",
-  "all-or-nothing"
+  "1574685",
+  "1739334",
+  "DOMStorage",
+  "Emulation.setEmulatedMedia",
+  "Kitesurf.setStorageState",
+  "Page.printToPDF",
+  "all-or-nothing",
+  "backdrop-filter",
+  "background-clip: text",
+  "consequential",
+  "prefers-color-scheme",
+  "text-shadow",
+  "toolactivated",
+  "toolcancel"
  ],
  "cache": [
   "2 TB",
@@ -83,12 +103,15 @@
   "per-data-center"
  ],
  "cf": [
+  "--bundler",
   "1.0.0-rc.1",
   "1.0.0-rc.5",
+  "16 KiB",
+  "2026-07-28",
   "4.160",
-  "bulk-edit",
-  "cf accounts billing get-credits",
-  "cf deploy --no-provision"
+  "bulk-apply",
+  "cf deploy --no-provision",
+  "cf o11y telemetry live-tail"
  ],
  "china-network": [
   "GET /client/v4/ips?networks=jdcloud",
@@ -100,7 +123,6 @@
  "cloudflare-for-platforms": [
   "; \u2264256 chars. Otherwise create fails with",
   "Customer adds CNAME",
-  "cloudflare_workers_for_platforms_dispatch_namespace",
   "customer.myplatform.com",
   "metadata.bindings"
  ],
@@ -118,8 +140,14 @@
   "wrangler d1 migrations apply my-db --remote"
  ],
  "ddos-protection": [
+  "401/8888",
+  "403/1027",
+  "403/1029",
+  "409/1004",
+  "; token **DDoS Protection Read/Write**; PCAP debug",
   "Enterprise Advanced",
-  "sensitivity_level: \"eoff\""
+  "sensitivity_level: \"eoff\"",
+  "u8..u64"
  ],
  "dmarc-management": [
   "Requires Cloudflare DNS"
@@ -160,6 +188,7 @@
  "hyperdrive": [
   ".host/.user/.password/.database/.port",
   "4.164",
+  "5.29",
   "63 bytes",
   "INSERT/UPDATE/DELETE",
   "max_age=60s",
@@ -177,6 +206,20 @@
   "preserve_content_credentials: true"
  ],
  "k2": [
+  "0.63",
+  "1.03",
+  "1.28",
+  "1.31",
+  "1.39",
+  "170 %",
+  "2.01",
+  "2.26",
+  "2.41",
+  "2.73",
+  "3.43",
+  "49 %",
+  "71 %",
+  "Time Series",
   "k2ConsumeAdaptiveGroups",
   "k2ProduceAdaptiveGroups",
   "k2StorageAdaptiveGroups",
@@ -199,6 +242,7 @@
   "dash.cloudflare.com \u2192 Traffic \u2192 Load Balancing"
  ],
  "log-explorer": [
+  "1.56",
   "Store Cloudflare"
  ],
  "logs": [],
@@ -214,6 +258,13 @@
  ],
  "network": [
   "true_client_ip_header"
+ ],
+ "network-quality": [
+  "A-Z a-z 0-9 _ . : -",
+  "Network Quality Read",
+  "Network Quality Write",
+  "cf network-quality settings get",
+  "cf network-quality settings update --enabled"
  ],
  "notifications": [
   "Alerting v3",
@@ -241,6 +292,8 @@
   "proxyStatus = rate_limited"
  ],
  "pulumi": [
+  "DnsRecord",
+  "PagesProject",
   "WorkerDomain",
   "WorkersCustomDomain",
   "WorkersDeployment",
@@ -252,12 +305,10 @@
   "dist/*.js",
   "keepBindings",
   "kvNamespaceBindings",
-  "mainModule",
   "pulumi.com/pricing"
  ],
  "queues": [
   "\"type\": \"http_pull\"",
-  "msg.id",
   "wrangler queues create|consumer add|pause-delivery|purge"
  ],
  "r2": [
@@ -277,13 +328,17 @@
  "reference-architecture": [],
  "registrar": [
   ".com.br",
+  "Domains Admi",
+  "Domains Rea",
+  "Registrar Domains Admin",
+  "Registrar Domains Read",
+  "auth_code",
   "auto_renew=false",
+  "domain_premium",
   "privacy_mode=redaction"
  ],
  "resource-tagging": [],
- "rules": [
-  "ip.geoip.country"
- ],
+ "rules": [],
  "ruleset-engine": [],
  "sandbox": [
   "apt-get install git"
@@ -298,12 +353,11 @@
   "Treasury Feed"
  ],
  "smart-shield": [],
- "spectrum": [
-  "65535"
- ],
+ "spectrum": [],
  "speed": [
   "cache-eligible",
-  "nonce-*"
+  "nonce-*",
+  "smart-placement/"
  ],
  "ssl": [
   "a.b.example.com"
@@ -396,8 +450,20 @@
   "eth_compile*"
  ],
  "workers": [
+  "#enable-the-temporal-api",
+  "--cluster-addr",
   "4.160",
-  "50000 ms"
+  "50000 ms",
+  "@cloudflare/vite-plugin@beta",
+  "AWS_ACCESS_KEY_ID",
+  "AWS_ENDPOINT_URL",
+  "AWS_SECRET_ACCESS_KEY",
+  "WORKERD_CLUSTER_BUCKET=s3://BUCKET/PREFIX",
+  "WORKERD_CLUSTER_KEY",
+  "config.capnp",
+  "docker.io/cloudflare/workerd",
+  "npx cf migrate ../worker/wrangler.jsonc --bundler vite --no-install --force",
+  "npx workerd serve ."
  ],
  "workers-ai": [
   "llama-3.2-1b/3b-instruct"

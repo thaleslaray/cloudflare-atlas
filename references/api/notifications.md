@@ -16,7 +16,7 @@
 - `GET /accounts/{account_id}/alerting/v3/destinations/webhooks` — List webhooks  · required: account_id
 - `POST /accounts/{account_id}/alerting/v3/destinations/webhooks` — Create a webhook  · required: account_id  · body: name:string, url:string
 - `GET /accounts/{account_id}/alerting/v3/destinations/webhooks/{webhook_id}` — Get a webhook  · required: account_id, webhook_id
-- `PUT /accounts/{account_id}/alerting/v3/destinations/webhooks/{webhook_id}` — Update a webhook  · required: webhook_id, account_id  · body: name:string, url:string
+- `PUT /accounts/{account_id}/alerting/v3/destinations/webhooks/{webhook_id}` — Update a webhook  · required: webhook_id, account_id  · body: name:string
 - `DELETE /accounts/{account_id}/alerting/v3/destinations/webhooks/{webhook_id}` — Delete a webhook  · required: webhook_id, account_id
 - `GET /accounts/{account_id}/alerting/v3/history` — List History  · required: account_id
 - `GET /accounts/{account_id}/alerting/v3/policies` — List Notification policies  · required: account_id

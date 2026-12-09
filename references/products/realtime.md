@@ -67,7 +67,7 @@
 ## Config & credentials
 No Worker binding — Realtime is a backend HTTPS API. Keep secrets server-side; mint short-lived
 client creds. Create an **SFU app** (dashboard **Realtime > Serverless SFU** at `/:account/realtime/sfu`,
-or API) → **App ID** + **App Secret**. For TURN, create a **TURN key** (`/:account/calls`) → **Key ID** + **API token**.
+or API) → **App ID** + **App Secret**. For TURN, create a **TURN key** — dashboard **Realtime > TURN Server** (`/:account/realtime/turn`), CLI `cf realtime turn keys create --name <n>`, or API `POST /accounts/{id}/calls/turn_keys` (token: `Realtime Admin`, `Realtime` or `Calls Write`) — returns `uid` (**Key ID**) + `secret` (**API token**); `realtime/turn/generate-credentials/`.
 ```jsonc
 // wrangler.jsonc — store as vars/secrets, then call the API with fetch()
 {
@@ -106,6 +106,7 @@ or API) → **App ID** + **App Secret**. For TURN, create a **TURN key** (`/:acc
 curl https://rtc.live.cloudflare.com/v1/turn/keys/$KEY_ID/credentials/generate-ice-servers \
   -H "Authorization: Bearer $TURN_KEY_API_TOKEN" -d '{"ttl": 86400}'
 # → { iceServers: [...] } — pass to new RTCPeerConnection({ iceServers }); revoke via .../revoke
+# older `credentials/generate` returns iceServers as ONE object (pass `[response.iceServers]`); new code should use generate-ice-servers
 ```
 **RealtimeKit** — `npm i @cloudflare/realtimekit-react @cloudflare/realtimekit-react-ui`
 (also web-components / Angular / Flutter / mobile); backend mints meeting + participant auth tokens.

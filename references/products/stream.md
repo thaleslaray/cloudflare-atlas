@@ -31,7 +31,7 @@ Stream is an **account-level REST API** + a per-account delivery subdomain
 (`customer-<CODE>.cloudflarestream.com`). Call it from a Worker/server with an API token, or let
 browsers upload via Direct Creator URLs. There **is** a Workers binding (`env.STREAM`) — add
 `{"stream": {"binding": "STREAM"}}` to `wrangler.jsonc` — for upload-from-URL, direct uploads,
-list/search, captions/downloads and watermark profiles without exposing API keys. Typical env:
+list/search, captions/downloads and watermark profiles without exposing API keys. Binding methods (`stream/manage-video-library/bindings/`, changelog 2026-12-02): `env.STREAM.clip(id, { startTimeSeconds, endTimeSeconds })` (whole seconds; new video gets `clippedFromId`; live recordings use live instant clipping instead), `env.STREAM.video(id).generateToken({ expiresAt, notBefore, downloadable, accessRules, signingKey })` (no API call; `expiresAt` must be ≤24 h out, default 1 h; omit `signingKey` and Stream signs with an account-managed key) and `.captions.get("en")` (WebVTT stream); these also work in the binding's local simulation. Typical env:
 ```bash
 CF_ACCOUNT_ID=...           # account id
 CF_API_TOKEN=...            # Stream:Edit token — server-side only, never in frontend
@@ -56,11 +56,12 @@ SDKs: `cloudflare` (official), `@cloudflare/stream-react` (player), `tus-js-clie
   `env.STREAM.video(id).downloads.generate()`. Generation is **up to 40% faster since 2026-11-10** (changelog; mostly videos >1 min, no code change).
   Not supported for **live recordings > 4 hours**. Private videos need a signed token with `downloadable: true`. Billed as delivered minutes
   (no extra storage). `?filename=` (≤120 chars) renames the file.
+- **Event subscriptions** (`stream/event-subscriptions/`, changelog 2026-12-03): Queues-based alternative to webhooks, account-level with no source options. Create one with `--source stream --events video_state.ready,live_input.connected` on `wrangler queues subscription create <QUEUE>`. 14 events: `video_state.{ready,updated,errored}`, `live_input.{connected,disconnected,errored}`, `caption.{created,updated,ready,deleted}`, `download.{created,updated,ready,deleted}`; several subscriptions can route different events to different queues. Use **webhooks** instead to filter live inputs by input ID or to get live input error codes (`live_input.errored` carries no code). Examples: `stream/examples/send-error-alerts` (errors → queue → alert endpoint), `stream/examples/summarize-videos-with-workers-ai` (`video_state.ready` → generate captions → `caption.ready` → summarize with Workers AI → KV).
 - **Extras**: webhooks on processing, AI-generated or uploaded captions, watermarks, MP4 downloads,
   GraphQL analytics (per-video, per-creator).
 
 ## Gotchas
-- **Don't poll for `ready`** — large videos sit in `inprogress` for minutes; use a webhook instead.
+- **Don't poll for `ready`** — large videos sit in `inprogress` for minutes; use a webhook or an event subscription (`video_state.ready`) instead.
 - **Uploaded but invisible** = `requireSignedURLs: true` with no token. Set false for public, or sign.
 - **Player infinite-loading** is usually a missing domain in `allowedOrigins` (CORS).
 - **Signed-URL 403**: token expired / wrong JWK / clock skew. **Webhooks**: only **one subscription
@@ -93,6 +94,6 @@ count/timeout, search results-per-page.) Verify on the docs/FAQ.
 - Covered by the official `cloudflare` skill (`references/stream/`) — use it for full API/patterns:
   `configuration.md`, `api.md` (on-demand), `api-live.md` (live/WebRTC/simulcast), `patterns.md`
   (TUS, JWT signing, full-stack flows), `gotchas.md` (error codes).
-- Exact REST API: `developers.cloudflare.com/api/resources/stream/`.
+- Exact REST API: `developers.cloudflare.com/api/stream/`.
 - Live ultra-low-latency: WebRTC WHIP/WHEP, **GA** (`stream/webrtc/`); for calls/conferencing see the
   Realtime product instead.

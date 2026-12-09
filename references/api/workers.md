@@ -1,6 +1,6 @@
 # API reference — workers
 
-> Exact REST endpoints for **workers**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 179 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **workers**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 185 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -29,6 +29,7 @@
 - `POST /accounts/{account_id}/builds/triggers/{trigger_uuid}/purge_build_cache` — Purge a trigger's build cache  · required: 
 - `POST /accounts/{account_id}/builds/workers` — Create Worker build configuration  · required:   · body: git_repository:object, previews_base_config:object, previews_enabled:boolean, production_settings:object, script_tag:string
 - `GET /accounts/{account_id}/builds/workers/{external_script_id}/builds` — List builds for a Worker  · required: external_script_id
+- `POST /accounts/{account_id}/builds/workers/{external_script_id}/builds` — Start a Worker build  · required: external_script_id  · body: commit_hash:any
 - `GET /accounts/{account_id}/builds/workers/{external_script_id}/triggers` — List triggers for a Worker  · required: external_script_id
 - `GET /accounts/{account_id}/builds/workers/{script_name}/deploy_hooks` — List deploy hooks  · required: 
 - `POST /accounts/{account_id}/builds/workers/{script_name}/deploy_hooks` — Create a deploy hook  · required:   · body: branch:string, deploy_hook_name:string
@@ -38,12 +39,14 @@
 - `GET /accounts/{account_id}/builds/workers/{script_tag}` — Get Worker build configuration  · required: 
 - `PATCH /accounts/{account_id}/builds/workers/{script_tag}` — Update Worker build configuration  · required:   · body: (no required fields)
 - `DELETE /accounts/{account_id}/builds/workers/{script_tag}` — Delete Worker build configuration  · required: 
+- `POST /accounts/{account_id}/builds/workers/{script_tag}/builds/{build_uuid}/retry` — Retry a Worker build  · required: 
 - `POST /accounts/{account_id}/builds/workers/{script_tag}/migrate_to_previews` — Migrate worker to previews  · required:   · body: (no required fields)
 - `GET /accounts/{account_id}/builds/workers/{script_tag}/previews` — List previews  · required: 
 - `GET /accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}` — Get preview  · required: 
 - `PATCH /accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}` — Update preview  · required:   · body: (no required fields)
 - `GET /accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds` — List builds by preview  · required: 
 - `POST /accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds` — Create preview build  · required:   · body: commit_hash:any
+- `POST /accounts/{account_id}/builds/workers/{script_tag}/purge_build_cache` — Purge a Worker's build cache  · required: 
 - `GET /accounts/{account_id}/workers/account-settings` — Fetch Workers Account Settings  · required: account_id
 - `PUT /accounts/{account_id}/workers/account-settings` — Configure Workers Account Settings  · required: account_id  · body: (no required fields)
 - `POST /accounts/{account_id}/workers/assets/upload` — Upload Worker Assets  · required: account_id, base64  · body: (no required fields)
@@ -56,7 +59,7 @@
 - `GET /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts` — List Workers for Platforms Scripts  · required: account_id, dispatch_namespace
 - `DELETE /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts` — Delete Workers for Platforms Scripts  · required: account_id, dispatch_namespace, tags
 - `GET /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts/{script_name}` — Get Workers for Platforms Script details  · required: account_id, dispatch_namespace, script_name
-- `PUT /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts/{script_name}` — Upload Workers for Platforms Script Module  · required: account_id, dispatch_namespace, script_name  · body: (no required fields)
+- `PUT /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts/{script_name}` — Upload Workers for Platforms Script  · required: account_id, dispatch_namespace, script_name  · body: (no required fields)
 - `DELETE /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts/{script_name}` — Delete Workers for Platforms Script  · required: account_id, dispatch_namespace, script_name
 - `POST /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts/{script_name}/assets-upload-session` — Create Workers for Platforms Assets Upload Session  · required: account_id, dispatch_namespace, script_name  · body: manifest:object
 - `GET /accounts/{account_id}/workers/dispatch/namespaces/{dispatch_namespace}/scripts/{script_name}/bindings` — Get Workers for Platforms Script Bindings  · required: account_id, dispatch_namespace, script_name
@@ -78,10 +81,12 @@
 - `PUT /accounts/{account_id}/workers/domains` — Attach Worker Domain  · required: account_id  · body: cert_id:string, enabled:boolean, environment:string, hostname:string, hostname:string, id:string, previews_enabled:boolean, service:string, service:string, zone_id:string, zone_name:string
 - `GET /accounts/{account_id}/workers/domains/{domain_id}` — Get Worker Domain  · required: account_id, domain_id
 - `DELETE /accounts/{account_id}/workers/domains/{domain_id}` — Detach Worker Domain  · required: account_id, domain_id
-- `GET /accounts/{account_id}/workers/observability/agents/sessions` — List Agent sessions  · required: service, agent, from, to
-- `GET /accounts/{account_id}/workers/observability/agents/sessions/{conversationId}/runs` — List Agent session runs  · required: conversationId, service, agent, from, to
+- `GET /accounts/{account_id}/workers/observability/agents/traces` — List Agent Traces  · required: 
+- `GET /accounts/{account_id}/workers/observability/agents/traces/{traceId}` — Get an Agent Trace  · required: traceId
+- `GET /accounts/{account_id}/workers/observability/agents/traces/{traceId}/events` — List Agent Trace events  · required: traceId
 - `GET /accounts/{account_id}/workers/observability/destinations` — Get Destinations  · required: 
 - `POST /accounts/{account_id}/workers/observability/destinations` — Create Destination  · required:   · body: configuration:object, enabled:boolean, name:string
+- `GET /accounts/{account_id}/workers/observability/destinations/{slug}` — Get Destination  · required: slug
 - `PATCH /accounts/{account_id}/workers/observability/destinations/{slug}` — Update Destination  · required: slug  · body: enabled:boolean
 - `DELETE /accounts/{account_id}/workers/observability/destinations/{slug}` — Delete Destination  · required: slug
 - `GET /accounts/{account_id}/workers/observability/issues` — List detected issues  · required: 
@@ -118,7 +123,7 @@
 - `GET /accounts/{account_id}/workers/scripts` — List Worker Scripts  · required: account_id
 - `GET /accounts/{account_id}/workers/scripts-search` — Search Worker Scripts  · required: account_id
 - `GET /accounts/{account_id}/workers/scripts/{script_name}` — Download Worker Script  · required: account_id, script_name
-- `PUT /accounts/{account_id}/workers/scripts/{script_name}` — Upload Worker Module  · required: account_id, script_name  · body: (no required fields)
+- `PUT /accounts/{account_id}/workers/scripts/{script_name}` — Upload Worker  · required: account_id, script_name  · body: (no required fields)
 - `DELETE /accounts/{account_id}/workers/scripts/{script_name}` — Delete Worker  · required: account_id, script_name
 - `POST /accounts/{account_id}/workers/scripts/{script_name}/assets-upload-session` — Create Worker Assets Upload Session  · required: account_id, script_name  · body: manifest:object
 - `PUT /accounts/{account_id}/workers/scripts/{script_name}/content` — Replace Worker Script Content  · required: account_id, script_name  · body: metadata:object
@@ -173,6 +178,7 @@
 - `PATCH /accounts/{account_id}/workers/workers/{worker_id}/previews/{preview_id}/deployments/latest` — Patch Latest Preview Deployment  · required: account_id, worker_id, preview_id  · body: (no required fields)
 - `GET /accounts/{account_id}/workers/workers/{worker_id}/previews/{preview_id}/deployments/{deployment_id}` — Get Preview Deployment  · required: account_id, worker_id, preview_id, deployment_id
 - `DELETE /accounts/{account_id}/workers/workers/{worker_id}/previews/{preview_id}/deployments/{deployment_id}` — Delete Preview Deployment  · required: account_id, worker_id, preview_id, deployment_id
+- `POST /accounts/{account_id}/workers/workers/{worker_id}/previews/{preview_id}/deployments/{deployment_id}/profile` — Profile Preview Deployment  · required: account_id, worker_id, preview_id, deployment_id  · body: duration_ms:integer
 - `GET /accounts/{account_id}/workers/workers/{worker_id}/versions` — List Worker Versions  · required: account_id, worker_id
 - `POST /accounts/{account_id}/workers/workers/{worker_id}/versions` — Create Worker Version  · required: account_id, worker_id  · body: created_on:string, id:string, number:integer, urls:string[]
 - `GET /accounts/{account_id}/workers/workers/{worker_id}/versions/latest` — Get Latest Worker Version  · required: account_id, worker_id

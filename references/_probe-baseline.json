@@ -3,6 +3,7 @@
  "agent-memory": [
   "Use Agent Memory"
  ],
+ "agent-readiness": [],
  "agent-setup": [
   "agent-setup"
  ],
@@ -13,7 +14,8 @@
   "user-123"
  ],
  "ai": [
-  "Agent Lee"
+  "Agent Lee",
+  "motion-control"
  ],
  "ai-crawl-control": [
   "Payment Required",
@@ -21,6 +23,9 @@
   "Verified Bot"
  ],
  "ai-gateway": [
+  "Provider Routing",
+  "multi-provider",
+  "multi-provider-routing",
   "rate-limiting"
  ],
  "ai-search": [
@@ -92,7 +97,9 @@
   "cache-reserve",
   "query-string"
  ],
- "cf": [],
+ "cf": [
+  "Unmigrated Wrangler"
+ ],
  "china-network": [
   "Argo Smart Routing",
   "Bot Management",
@@ -138,8 +145,7 @@
  ],
  "ddos-protection": [
   "Essentially Off",
-  "Only Magic Transit",
-  "Programmable Flow Protection"
+  "Only Magic Transit"
  ],
  "dmarc-management": [
   "Sender Policy Framework",
@@ -176,7 +182,8 @@
   "For Worker",
   "Manage Account",
   "Permission Groups",
-  "account-owned"
+  "account-owned",
+  "zone-level"
  ],
  "google-tag-gateway": [
   "Configuration Rules",
@@ -189,8 +196,7 @@
  ],
  "hyperdrive": [
   "Startup Program",
-  "node-postgres",
-  "workers-vpc"
+  "node-postgres"
  ],
  "images": [
   "Images Delivered",
@@ -201,7 +207,9 @@
  "k2": [
   "Get Started"
  ],
- "key-transparency": [],
+ "key-transparency": [
+  "auditor-information"
+ ],
  "kv": [
   "durable-objects"
  ],
@@ -215,14 +223,6 @@
   "proxy-modes",
   "session-affinity",
   "traffic-steering"
- ],
- "log-explorer": [
-  "Analytics Read",
-  "Customer Metadata Boundary",
-  "Logs Edit",
-  "Logs Read",
-  "Logs Write",
-  "Security Analytics"
  ],
  "logs": [
   "Angle Grinder",
@@ -247,12 +247,17 @@
   "private-net",
   "true-client-ip-header"
  ],
+ "network-quality": [
+  "Network Quality Edit",
+  "server-side"
+ ],
  "notifications": [
   "Bad Request",
   "Based Billing",
   "Notifications Read",
   "Super Administrator",
-  "Traffic Monitoring"
+  "Traffic Monitoring",
+  "available-alerts"
  ],
  "observability": [],
  "ohttp-relay": [],
@@ -395,6 +400,7 @@
  ],
  "turnstile": [
   "Contact Sales",
+  "Mainland China",
   "client-side",
   "rate-limiting",
   "server-side",
@@ -448,6 +454,7 @@
  "waf": [
   "Attack Signature Detection",
   "Exposed Credentials Check",
+  "Firewall Events",
   "Log Explorer",
   "Profile Analysis",
   "Security Analytics",
@@ -475,12 +482,10 @@
  "workers": [
   "Content Read",
   "Maximum Upload Size",
-  "Static Assets",
   "Use Worker Previews",
   "Zero Trust",
   "durable-objects",
-  "self-hosted",
-  "workers-best-practices"
+  "self-hosted"
  ],
  "workers-ai": [
   "Customer Content",

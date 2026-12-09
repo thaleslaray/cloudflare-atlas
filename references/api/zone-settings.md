@@ -1,6 +1,6 @@
 # API reference — zone-settings
 
-> Exact REST endpoints for **zone-settings**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 45 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **zone-settings**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 48 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -30,13 +30,16 @@
 - `GET /zones/{zone_id}/settings/fonts` — Get Cloudflare Fonts setting  · required: zone_id
 - `PATCH /zones/{zone_id}/settings/fonts` — Change Cloudflare Fonts setting  · required: zone_id  · body: value:string
 - `GET /zones/{zone_id}/settings/google-tag-gateway/config` — Get Google Tag Gateway configuration  · required: zone_id
-- `PUT /zones/{zone_id}/settings/google-tag-gateway/config` — Update Google Tag Gateway configuration  · required: zone_id  · body: enabled:boolean, endpoint:string, hideOriginalIp:boolean, measurementId:string
+- `PUT /zones/{zone_id}/settings/google-tag-gateway/config` — Update Google Tag Gateway configuration  · required: zone_id  · body: enabled:boolean, endpoint:string, measurementId:string
 - `GET /zones/{zone_id}/settings/h2_prioritization` — Get HTTP/2 Prioritization setting  · required: zone_id
 - `PATCH /zones/{zone_id}/settings/h2_prioritization` — Change HTTP/2 Prioritization setting  · required: zone_id  · body: value:string
 - `GET /zones/{zone_id}/settings/image_resizing` — Get Image Transformations setting  · required: zone_id
 - `PATCH /zones/{zone_id}/settings/image_resizing` — Change Image Transformations setting  · required: zone_id  · body: value:string
 - `GET /zones/{zone_id}/settings/nel` — Get NEL setting  · required: zone_id
 - `PATCH /zones/{zone_id}/settings/nel` — Edit NEL setting  · required: zone_id  · body: value:object
+- `GET /zones/{zone_id}/settings/ohttp-gateway` — Get OHTTP Gateway enablement  · required: 
+- `PUT /zones/{zone_id}/settings/ohttp-gateway` — Enable OHTTP Gateway  · required: 
+- `DELETE /zones/{zone_id}/settings/ohttp-gateway` — Disable OHTTP Gateway  · required: 
 - `GET /zones/{zone_id}/settings/origin_h2_max_streams` — Get Origin H2 Max Streams Setting  · required: zone_id
 - `PATCH /zones/{zone_id}/settings/origin_h2_max_streams` — Change Origin H2 Max Streams Setting  · required: zone_id  · body: value:integer
 - `GET /zones/{zone_id}/settings/origin_max_http_version` — Get Origin Max HTTP Version Setting  · required: zone_id

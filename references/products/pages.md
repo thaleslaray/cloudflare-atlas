@@ -56,7 +56,7 @@ projects**:
 ```
 - Same binding catalog as Workers (KV, D1, R2, DO, Queues, Vectorize, AI, Services, Analytics Engine).
 - Secrets: `echo val | npx wrangler pages secret put KEY --project-name=my-project`; local via `.dev.vars`.
-- Types: `npx wrangler types --path='./functions/types.d.ts'`. Local dev: `npx wrangler pages dev ./dist`.
+- Types: `npx wrangler types ./functions/types.d.ts` (path is positional; then `functions/tsconfig.json` with `"types": ["./types.d.ts"]`, add `"node"` if using `nodejs_compat`). Local dev: `npx wrangler pages dev ./dist`.
 
 ## Functions & static config
 - **Functions:** `functions/` dir, file-based routing; `onRequest`/`onRequestGet` handlers; middleware

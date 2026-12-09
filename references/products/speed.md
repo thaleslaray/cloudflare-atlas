@@ -121,6 +121,8 @@ schedules do not have to be driven from the dashboard. The URL is a **path param
 ## Going deeper
 - No dedicated official `cloudflare` skill ref for `speed` — this file is the primary reference.
 - Related skill refs: `images/` (Polish, Transformations), `cache-reserve/`, `argo-smart-routing/`,
-  `smart-placement/`, `web-analytics/` (RUM), `observability/` (Worker-level perf).
+  `smart-placement/`, `web-analytics/` (RUM), `observability/` (Worker-level perf). `smart-placement/` is
+  the official skill's ref directory, not a docs path (there is no Speed docs page by that name); the
+  live docs page is **Workers → Placement** (`workers/configuration/placement/`, the `placement` `"mode": "smart"` setting).
 - For hands-on Core Web Vitals profiling, see the `cloudflare:web-perf` skill (Chrome DevTools MCP).
 - Live docs: `developers.cloudflare.com/speed/` · index `…/speed/llms.txt`.

@@ -60,6 +60,10 @@ Controls connection 1 (browser↔Cloudflare) and connection 2 (Cloudflare↔orig
   your domain rides as a SAN beside strangers'. It does **not** catch look-alikes (`cloudf1are.com`) —
   not phishing detection. Replaces HPKP, which Cloudflare does not support.
 
+- **OCSP stapling** (`ssl/edge-certificates/additional-options/ocsp-stapling/`): automatic for edge certs **when the issuing CA publishes an OCSP responder** — no dashboard setting. Check with `openssl s_client … -status` (stapled = `OCSP Response Status: successful (0x0)`).
+  A scanner reporting "not offered" is usually a CA with no OCSP URI in the cert's AIA (CRL only; **Let's Encrypt has ended OCSP**, Google Trust Services is phasing it out — CA/B Forum Ballot SC-063) — not a vulnerability or misconfiguration.
+  Hard requirement → upload a **custom certificate** from a CA with an OCSP responder (confirm with the CA); clients soft-fail on a missing staple unless the cert has the **OCSP must-staple** extension (RFC 7633) — only for CAs that reliably serve OCSP, since a CA outage then breaks every visitor. Origin-side `ssl_stapling`/`SSLUseStapling` only affects Cloudflare↔origin, not what visitors see.
+
 ## Origin certificates (Cloudflare → origin)
 - **Cloudflare Origin CA** — free cert for the Cloudflare→origin hop, trusted only by Cloudflare (not
   public browsers). Install on the origin; pairs with **Full (strict)**. Requires API Access on the

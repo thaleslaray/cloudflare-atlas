@@ -28,6 +28,22 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import socket
+
+
+# IPv4 first. On 2026-11-30 this Mac's IPv6 route to Cloudflare blackholed (SYN_SENT forever);
+# urllib tries addresses in order with the full timeout each, so 111 products x 3 attempts x 30s
+# looked like a hang (25+ min, no output). curl worked because it falls back fast. IPv6 stays as fallback.
+_orig_getaddrinfo = socket.getaddrinfo
+
+
+def _ipv4_first(*a, **kw):
+    res = _orig_getaddrinfo(*a, **kw)
+    return sorted(res, key=lambda r: r[0] != socket.AF_INET)
+
+
+socket.getaddrinfo = _ipv4_first
+
 
 MASTER = "https://developers.cloudflare.com/llms.txt"
 UA = {"User-Agent": "Mozilla/5.0 (cloudflare-atlas update-check)"}

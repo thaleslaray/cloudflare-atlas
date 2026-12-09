@@ -36,9 +36,9 @@
 - `GET /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-livestream` — Fetch active livestreams for a meeting  · required: meeting_id
 - `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-livestream/stop` — Stop livestreaming a meeting  · required: meeting_id
 - `GET /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session` — Fetch details of an active session  · required: 
-- `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/kick` — Kick participants from an active session  · required: account_id, app_id  · body: participant_ids:any
+- `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/kick` — Kick participants from an active session  · required: account_id, app_id  · body: participant_ids:string[]
 - `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/kick-all` — Kick all participants  · required: account_id, app_id
-- `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/mute` — Mute participants of an active session  · required: account_id, app_id  · body: participant_ids:any
+- `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/mute` — Mute participants of an active session  · required: account_id, app_id  · body: participant_ids:string[]
 - `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/mute-all` — Mute all participants  · required: account_id, app_id  · body: (no required fields)
 - `POST /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/active-session/poll` — Create a poll  · required: account_id, app_id  · body: options:string[], question:string
 - `GET /accounts/{account_id}/realtime/kit/{app_id}/meetings/{meeting_id}/livestream` — Fetch livestream session details for a meeting  · required: meeting_id

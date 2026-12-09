@@ -123,7 +123,7 @@ to as a protocol endpoint:
   (API token, relays, tokens), `/demo-streams/` (public streams to test clients — `/bbb` on draft-14 and 16,
   `/demo-tos-360p`, `/demo-tos-720p`, `/demo-tos-1080p`, `/demo-tos-4k` on draft-14 only; draft-16 URL needs the JWT the page gives), `/feature-matrix/`.
   Index: `developers.cloudflare.com/moq/llms.txt`.
-- Relay REST API: `developers.cloudflare.com/api/resources/moq`. Reference client: `cloudflare/moq-rs`.
+- Relay REST API: `developers.cloudflare.com/api/realtime/moq/relays/`. Reference client: `cloudflare/moq-rs`.
 - Protocol spec (authoritative): IETF MoQ WG — `datatracker.ietf.org/doc/html/draft-ietf-moq-transport-18`.
 - Related products: `stream` (managed VOD/live), `realtime` (WebRTC), `r2` (storage).
 - "Is MoQ GA / priced yet?" → re-check the live docs and the live blog (blog.cloudflare.com), search "Media over QUIC".

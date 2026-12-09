@@ -69,7 +69,7 @@ export default {
 - Self-signed DB cert → set `sslmode=require` (PG) / `sslMode=REQUIRED` (MySQL); upload CA if needed.
 - **Private DB with a private CA / client cert (mTLS), 2026-11-18**: go through **Workers VPC** (no Access/Tunnel-WebSocket workaround). Upload with `wrangler cert upload certificate-authority|mtls-certificate`,
   attach to the TCP VPC Service (`--certificate-authority`, `--client-certificate`, `--cert-verification-mode verify_full`), then `wrangler hyperdrive create <name> --service-id <VPC_SERVICE_ID> --database … --user … --password … --scheme postgresql`.
-  PostgreSQL / Amazon RDS (RDS CA bundle); client keys RSA or EC P-256; CA, cert or both. Wrangler **4.164.0+** / API / Terraform 5.29.0+, no dashboard yet. Details/rotation: `workers-vpc.md`,
+  PostgreSQL / Amazon RDS (RDS CA bundle); client keys RSA or EC P-256; CA, cert or both. Wrangler **4.164.0+** (changelog 2026-11-18) / API / Terraform provider 5.29.0+ (confirmed on `workers-vpc/configuration/vpc-services/terraform/`: "requires version 5.29.0 or later"); the Workers VPC dashboard now also uploads/selects both certs in the VPC Service **TLS settings** (the "no dashboard yet" note is stale); `cf ssl mtls-certificates create` + `cf workers-vpc services create` are the `cf` equivalents. Details/rotation: `workers-vpc.md`,
   `hyperdrive/configuration/connect-to-private-database-vpc/`.
 
 ## Pricing & limits

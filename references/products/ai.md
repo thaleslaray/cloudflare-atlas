@@ -42,8 +42,8 @@ Adjacent AI-flavored products (not the core five):
   Cloudflare itself; an operations tool, not a building block (`products/agent-lee.md`).
 
 ## Model catalog (`ai/models/`) — one catalog, two hosting modes
-Measured 2026-11-17 on `ai/llms.txt`: **296 model pages** (excluding the catalog index) in 33 vendor slugs — 75 `@cf` (`Cloudflare-hosted`, Workers AI
-GPUs, id `@cf/<author>/<model>`) and 221 `Third-party` (32 vendors, proxied through AI Gateway, id
+Measured 2026-12-09 on `ai/llms.txt`: **327 model pages** (excluding the catalog index; the `ai/models/` page says "We found 327 models") in 36 vendor slugs — 76 `@cf` (`Cloudflare-hosted`, Workers AI
+GPUs, id `@cf/<author>/<model>`) and 251 `Third-party` (35 vendor slugs, proxied through AI Gateway, id
 `<vendor>/<model>`, e.g. `openai/gpt-4.1`). **Same call path for both:**
 `env.AI.run(id, input, { gateway: { id } })`; over REST, text models take `/ai/v1/chat/completions`
 and every modality takes `/ai/run` with `{ "model", "input" }`. Each model page carries context
@@ -57,26 +57,28 @@ bill in Neurons → `products/workers-ai.md`.
 
 | vendor slug | pages | what it hosts |
 |---|---|---|
-| `@cf` | 75 | Workers AI open models: mostly text generation, plus text-to-image, embeddings, ASR, TTS, translation, classification; includes Cloudflare's own `@cf/cloudflare/clef` / `clef-omni` (decisions) and `clairic` (typed-value extraction, preview), `@cf/daily-co/phonellm-mini-alpha-2` (voice agents), and — new 2026-11-12 — `@cf/google/embeddinggemma-2` (multimodal embeddings) and `@cf/thinkingmachines/inkling-2-small` (reasoning, vision) |
-| `openai` | 36 | mostly text generation; image, TTS, ASR |
-| `google` | 27 | Gemini text generation (incl. `gemini-4-argon`, `gemini-4-carbon`); video generation/editing with native audio (Veo, `gemini-omni-1.2-flash`), Nano Banana images (incl. `nano-banana-2.1`), TTS (`gemini-3.8-flash[-lite]-tts`) |
+| `@cf` | 76 | Workers AI open models: mostly text generation, plus text-to-image, embeddings, ASR, TTS, translation, classification; includes Cloudflare's own `@cf/cloudflare/clef` / `clef-omni` (decisions) and `clairic` (typed-value extraction, preview), `@cf/daily-co/phonellm-mini-alpha-2` (voice agents), and — new 2026-11-12 — `@cf/google/embeddinggemma-2` (multimodal embeddings) and `@cf/thinkingmachines/inkling-2-small` (reasoning, vision) |
+| `openai` | 38 | mostly text generation; image, TTS, ASR |
+| `google` | 33 | Gemini text generation (incl. `gemini-4-argon`, `gemini-4-carbon`); video generation/editing with native audio (Veo, `gemini-omni-1.2-flash`), Nano Banana images (incl. `nano-banana-2.1`), TTS (`gemini-3.8-flash[-lite]-tts`) |
 | `xai` / `alibaba` | 15 each | Grok text generation, image, video, ASR, TTS, a websocket voice model / Qwen text generation, Wan / HappyHorse video, Qwen images |
-| `recraft` | 14 | text-to-image (V4.1 family incl. `recraftv4-1-flash`), incl. SVG variants |
+| `recraft` / `recraft-ai` | 15 / 4 | text-to-image (V4.1 family incl. `recraftv4-1-flash`), incl. SVG variants / `recraft-ai/recraft-20b-svg`, `recraft-ai/recraft-v3-svg`, `recraft-ai/recraft-creative-upscale`, `recraft-ai/recraft-crisp-upscale` |
 | `anthropic` | 15 | Claude text generation (`Anthropic Messages` format), incl. `claude-haiku-5.5` and `claude-fable-5.2` |
-| `minimax` | 16 | video (Hailuo, `h3` family), text generation, TTS, music |
-| `pruna` / `bytedance` | 8 each | image/video editing and generation / `text-to-video`, `text-to-image` |
-| `black-forest-labs` | 8 | FLUX text-to-image (incl. `flux-3-image-klein`); `flux-3-video`, one video upscale |
-| `meta` | 6 | Muse Spark / Muse Wonder agentic and coding models (`muse-spark-open` is open weights) |
-| `elevenlabs` / `bria` | 6 / 5 | TTS, music, sound effects / FIBO generate/edit, background removal (image, video), `ad-delayer` (flat ad image to editable layers) |
-| `topaz` / `krea` | 4 each | Gigapixel image upscalers, Starlight video enhancement / text-to-image and editing (`krea-3`, beta) |
+| `minimax` | 19 | video (Hailuo, `h3` family), text generation, TTS, music |
+| `pruna` / `bytedance` | 10 / 12 | image/video editing and generation / `text-to-video`, `text-to-image` |
+| `black-forest-labs` | 9 | FLUX text-to-image (incl. `flux-3-image-klein`); `flux-3-video`, one video upscale |
+| `meta` | 7 | Muse Spark / Muse Wonder agentic and coding models (`muse-spark-open` is open weights) |
+| `elevenlabs` / `bria` | 7 / 2 | TTS, music, sound effects / `bria/rmbg-3.0` (background removal, PNG cutout, `$0.018` per image) and `ad-delayer` (flat ad image to editable layers); the FIBO and older background-removal pages are gone (see below) |
+| `topaz` / `krea` | 5 / 4 | Gigapixel image upscalers, Starlight video enhancement / text-to-image and editing (`krea-3`, beta) |
 | `inworld` | 3 | TTS |
-| `klingai` | 6 | Kling video (`kling-v3`, `kling-v3-omni`, `kling-v4`, `kling-v4-flash`) and image (`kling-v3-image`, `kling-v4-image`) |
+| `klingai` / `kwaivgi` | 8 / 1 | Kling video (`kling-v3`, `kling-v3-omni`, `kling-v4`, `kling-v4-flash`, motion-control models) and image (`kling-v3-image`, `kling-v4-image`) / `kwaivgi/kling-v2.6` |
 | `assemblyai`, `pixverse`, `runwayml`, `vidu`, `veed` | 2 each | ASR; video (pixverse, runwayml, vidu); `veed/fabric-1.0[-fast]` — **lip-sync talking video** from `image_url` + `audio_url` (priced per second of video) |
 | `thinkingmachines` | 2 | third-party `inkling` / `inkling-256k` open-weights reasoning (Inkling 2 Small is the Cloudflare-hosted `@cf/` one) |
 | `typesafe` | 2 | `typesafe/jev` / `jev-1.14.0` decision models (typed questions → probabilities; Clef is the drop-in peer) |
-| `moonshotai` | 2 | `kimi-k3`, `kimi-k3.1-pro` text generation |
-| `deepseek`, `xiaomi`, `unbiased`, `particle`, `reflection-ai`, `fireworks` | 1 each | text generation (`reflection-ai/beam-1.0-501b-a23b` open weights; `fireworks/ember-1` long-context multimodal reasoning) |
-| `lightricks` | 3 | LTX video |
+| `moonshotai` | 3 | `kimi-k3`, `kimi-k3.1-pro` text generation |
+| `deepseek`, `deepseek-ai`, `xiaomi`, `particle`, `reflection-ai`, `fireworks`, `z-ai` | 1 each | text generation (`reflection-ai/beam-1.0-501b-a23b` open weights; `fireworks/ember-1` long-context multimodal reasoning) |
+| `lightricks` | 5 | LTX video |
+
+**Removed from the catalog (checked 2026-12-09):** `bria/fibo-generate-1.5`, `bria/fibo-edit-1.5`, `bria/remove-background`, `bria/v-rmbg-3.0` and the `unbiased` vendor all return `404` (`.md` and no redirect) and are absent from `ai/llms.txt` and the `ai/models/` listing. No page found says renamed, moved or deprecated; `bria/rmbg-3.0` is a separate page, not documented as the successor. `z-ai/glm-5.3` is the third-party listing of GLM-5.3 (the `@cf/zai-org/glm-5.3` ID is the hosted one).
 
 Ids and counts drift between passes — use this table to know *what kind* of vendor sits where, then open the
 live list (`developers.cloudflare.com/ai/models/`, filter by provider/task) for exact ids.

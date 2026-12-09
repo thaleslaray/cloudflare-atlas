@@ -103,7 +103,7 @@ deeper detail than a reference holds, the **live docs** (`developers.cloudflare.
 canonical (fetch as Markdown). The official `cloudflare` skill is an optional extra *if installed* —
 never subordinate Atlas's own refs to it.
 
-## Product catalog (all 96 — the map)
+## Product catalog (all 98 — the map)
 
 Pick a product, then read `references/products/<slug>.md` for depth. If nothing here fits, that's a Boundary signal.
 ### Application performance
@@ -111,16 +111,17 @@ Pick a product, then read `references/products/<slug>.md` for depth. If nothing 
 - **Automatic Platform Optimization** — Improve WordPress site performance by serving it from Cloudflare's global network → products/automatic-platform-optimization.md
 - **Cache / CDN** — Make websites faster by caching content across our global server network → products/cache.md
 - **China Network** — Fast, global network serving visitors inside and outside of China → products/china-network.md
+- **Cloudflare Web Analytics** — Get vital web analytics for your website → products/web-analytics.md
 - **DNS** — Deliver excellent performance and reliability to your domain → products/dns.md
 - **Google tag gateway for advertisers** — Add a layer of data security and privacy controls when using Google Tag Manager → products/google-tag-gateway.md
 - **Health Checks** — Monitor IPs or hostnames and get notified of issues → products/health-checks.md
 - **Load Balancing** — Maximize application performance and availability → products/load-balancing.md
+- **Network Quality** — Let clients measure speed, latency and jitter to the nearest Cloudflare data center (private beta) → products/network-quality.md
 - **Smart Shield** — Safeguard your origin with just a few clicks. → products/smart-shield.md
 - **Spectrum** — Secure and accelerate any TCP or UDP-based application → products/spectrum.md
 - **Speed** — Improve the performance of your website or web application → products/speed.md
 - **SSL/TLS** — Encrypt your web traffic to prevent data theft and other tampering → products/ssl.md
 - **Waiting Room** — Create a virtual waiting room to manage peak traffic → products/waiting-room.md
-- **Cloudflare Web Analytics** — Get vital web analytics for your website → products/web-analytics.md
 - **Web3** — Gateways to networks to help you develop applications without worrying about running infrastructure → products/web3.md
 
 ### Application security
@@ -139,6 +140,7 @@ Pick a product, then read `references/products/<slug>.md` for depth. If nothing 
 
 ### Core platform
 - **AI Crawl Control** — Analyze and control third-party AI crawlers in your website → products/ai-crawl-control.md
+- **Agent Readiness** — Share site and page insights (metadata, on by default) with participating search and AI services → products/agent-readiness.md
 - **Analytics** — Visualize the performance, security, and reliability data collected by Cloudflare products → products/analytics.md
 - **Observability** — Cross-product hub for logs, traces and OpenTelemetry export (Workers + Cloudflare services) → products/observability.md
 - **Billing** — Manage billing, plans, and subscriptions for your account → products/billing.md
@@ -216,7 +218,7 @@ Pick a product, then read `references/products/<slug>.md` for depth. If nothing 
 
 ## Coverage boundary — the 17 live products this skill does NOT curate
 
-The catalog above is 96 files against **111 live products** (`scripts/update-check`, 2026-11-16). The other 17 have no reference file here,
+The catalog above is 98 files against **113 live products** (`scripts/update-check`, 2026-12-09). The other 15 have no reference file here,
 and until 2026-09-04 the skill never said so: a question about Access hit silence, and silence is
 where pre-trained guessing fills in. Say "atlas does not cover this" and route, rather than answering
 from memory.

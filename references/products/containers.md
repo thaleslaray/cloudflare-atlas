@@ -82,7 +82,10 @@ export default {
 - **Snapshots** (this policy only): `await ctx.container.snapshotContainer({})` saves the writable root
   filesystem (no memory/processes); restore with `start({ containerSnapshot })` (mutually exclusive with
   `image`), even from another DO. Immutable, tied to the source image, ≤20 GB, 30-day TTL refreshed on
-  restore. No list API — store the handle. Guides: `developers.cloudflare.com/containers/guides/snapshots/`,
+  restore. Manage them (2026-12-08): `cf containers snapshots list [--application-id --per-page 1–1000 (100) --page-token --jurisdiction]` / `get <id>` / `delete <id>`
+  (`--force` skips the prompt) or `GET /accounts/$ACCOUNT_ID/containers/snapshots[/{id}]`, `DELETE …/{id}`; token **Containers Read** (list/get) / **Containers Write** (delete). Delete is permanent;
+  `409` `SNAPSHOT_HAS_CHILDREN` (delete children first) or `SNAPSHOT_IN_USE` (retry after `expires_at`); large deletes can return `202`. A snapshot lives in its image's managed registry — jurisdiction can't be chosen;
+  list/delete lag up to a minute; running containers started from it keep running. Guides: `developers.cloudflare.com/containers/guides/snapshots/`,
   `developers.cloudflare.com/containers/examples/durable-object-interface/`.
 
 ## Deploying (machine & Workers Builds) — page added 2026-08-13
@@ -150,6 +153,9 @@ Snapshots are **free during the public beta** (pricing at GA). Verify on `develo
 
 - Covered by the official `cloudflare` skill (`references/containers/`) — use it for the full
   `Container` class API, routing patterns, WebSocket forwarding, and Workflow/Queue integration.
-- Lifecycle: `developers.cloudflare.com/containers/concepts/architecture/` · SSH via `wrangler`:
-  `developers.cloudflare.com/containers/guides/ssh/` · low-level runtime:
+- Lifecycle: `developers.cloudflare.com/containers/concepts/architecture/` · Shell/SSH via `cf containers ssh <INSTANCE_ID> [-- cmd]` or `wrangler containers ssh`
+  (2026-12-08): **no SSH keys or local OpenSSH** for `durable_object`-policy Containers; Containers in a **jurisdiction** or on the `default` policy still use OpenSSH
+  (`ssh-ed25519` key in `authorizedKeys` / `authorized_keys` in Wrangler; port forwarding and SFTP need OpenSSH with `cf`/Wrangler as `ProxyCommand`). Instance must be running (a shell doesn't keep it alive);
+  command after `--` runs directly (use `sh -c` for pipes); `--tty`/`--no-tty`; exits with the remote exit code; the `ssh.enabled` property (default `true`) set to `false` turns it off. Find IDs: `cf containers applications instances list --application-id <ID>`.
+  Guide: `developers.cloudflare.com/containers/guides/ssh/` · low-level runtime:
   `developers.cloudflare.com/containers/api/durable-object-container/`.
