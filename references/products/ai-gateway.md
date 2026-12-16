@@ -84,6 +84,7 @@ The whole product is "point your existing client at the gateway." Entry shapes:
   Caps reset on UTC calendar windows (hourly, daily, weekly Monday, monthly). Evaluation: block wins; every applicable budget bucket must be under its limit → `429` `Spending limit exceeded`; no matching policy → `403` `Access denied by policy`.
   **🚨 The first policy turns on default-deny** (unmatched requests get `403`) — add a catch-all cap/allow for **Everyone** first. Cached responses skip caps but not blocks; unresolved `cf.user.groups` → `503`; other evaluation failures allow traffic.
   Dashboard changes are staged then **Publish** (up to 15 min to propagate; delete is immediate); **Test policies** simulates a request. API: `…/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies` (GET/POST/PATCH/DELETE, applied directly), `action` `{"type":"no-limit"|"block"|"limit"}` (`block` + `"except": true` = allowlist; limit needs `amount` USD, `period`, `"technique": "named-interval"`). **Max 100 policies/gateway** (`403` beyond). `metadata.*` is client-set and unverifiable; use Access for verified identity. Cost is estimated; no remaining-budget headers.
+  **Spend alerts (2026-12-10):** *Allow until capped* policies take up to 5 distinct whole-number thresholds (1–100 % of the cap; API `"alerts": [{ "percentage": 50 }, …]`, only with `technique` `named-interval`). Deliver by email or webhook: gateway **Settings** → **Limits** → **Policy alert notifications** (one notification covers every policy on the gateway; **Test** → **Send test**). Spend is checked when a matching request arrives, so a jump from 40 % to 85 % fires only the 80 % alert; each alert fires at most once per threshold, policy, budget bucket and window; when policies share a bucket and window the highest cap decides. → `features/policies/#set-up-spend-alerts`.
 - **Guardrails** — flag/block prompts+responses (`@cf/meta/llama-guard-3-8b` on Workers AI, billed as Workers AI tokens).
 - **DLP** — **flag or block** (no redaction) PII/financial/health matches; free, shares Cloudflare One profiles.
 - **Logging & analytics** — full request logs (prompt, tokens, cost, duration, metadata); Logpush export (account dataset
@@ -170,14 +171,15 @@ Free to all AI Gateway customers, **no setup** — it reads traffic already flow
 
 **Cost** (verified 2026-08-25): core features (analytics, caching, rate limiting) are **free** on all plans.
 - **DLP:** free. **Guardrails:** billed as Workers AI token inference.
-- **Unified Billing:** provider rates passed through at cost + **5% fee** on credit purchases.
+- **Unified Billing:** provider rates passed through at cost + **5% fee** on credit purchases (self-serve credits: credit/debit card only, no PayPal).
+- **Enterprise / volume** (`reference/pricing/enterprise/`): custom volume discounts on Unified Billing and Workers AI inference (terms in your contract, no public rates), invoiced billing with the 5% fee waived, and custom Unified Billing rate limits above the standard 200 req/60 s per account; contact the account team or Sales.
 - **Logpush** (all plans): billed per Logpush pricing (volume exported and transformed) — the old "10M requests/mo then $0.05/million" line is gone from the AI Gateway page.
 - **Log storage:** first gateway created on/after **2026-09-24** → Workers Logs pricing and retention; earlier gateways → Legacy Logs.
 
 **Key limits:** cacheable request **25 MB** · cache TTL **1 month** · custom metadata **10 entries and 12,288 bytes/request** ·
 gateways **10/account free, 20 paid** · gateway name **64 chars** · Legacy Logs only: storage rate **500 logs/s/gateway**,
 stored **100k/account free, 10M/gateway paid**, **10 MB/log** (datasets limit no longer on the limits page) ·
-Unified Billing rate **200 req/60s/gateway** (`429`; BYOK exempt) · Logpush jobs **4/account**, **1 MB/log**.
+Unified Billing rate **200 req/60s per account, shared by all gateways** (Cloudflare-managed credentials only; `429` code `2018`; corrected 2026-12-15 from "per gateway") · Logpush jobs **4/account**, **1 MB/log**.
 
 ## Going deeper
 - Covered by the official `cloudflare` skill (`references/ai-gateway/`) — use it for full

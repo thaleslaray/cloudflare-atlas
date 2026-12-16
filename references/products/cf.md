@@ -54,10 +54,10 @@
   memorizing subcommand trees.
 - **CI:** set `CI=true` to avoid prompts; token via env (or a project `.env`, which `cf` reads for
   selected auth/context variables). Destructive commands without a terminal abort unless `--force`.
-- **Custom API headers** (`cf` 1.0.0-beta.29+, Wrangler 4.160.0+): `CLOUDFLARE_API_HEADERS='{"X-Custom-Header":"value"}'` (JSON object of string values) is added to Cloudflare **API**
+- **Custom API headers** (`cf/environment-variables/`; the same variable applies to Wrangler; the live page states no minimum version): `CLOUDFLARE_API_HEADERS='{"X-Custom-Header":"value"}'` (JSON object of string values) is added to Cloudflare **API**
   requests only (not local emulation or OAuth) and overrides existing headers incl. auth; protected: `Host`, `Content-Type`, `Content-Encoding`, `Content-Length`, `Connection`, `Transfer-Encoding`, `Upgrade`, `TE`, `Trailer`.
 - **Live logs:** `cf observability tail --worker <name>` (or `--zone`, `--all`; `--filters`) streams NDJSON; Worker events need Workers Logs on.
-- **Static assets path:** `worker.assets.basePath` in `cloudflare.config.ts` (needs `cf` ≥1.0.0-beta.13) — see `workers.md` `assets.base_path`.
+- **Static assets path:** `worker.assets.basePath` in `cloudflare.config.ts` (default `"/"`; the live config explorer states no minimum version) — see `workers.md` `assets.base_path`.
 - **Markdown docs:** any page retrievable with `Accept: text/markdown` header (useful for agents
   ingesting docs programmatically).
 

@@ -23,7 +23,7 @@
   differentiator vs traditional VPNs that exit from distant data centers.
 - You want to **split trust** so no single party sees both who the user is and where they go (double-hop).
 - **Not** for: hiding the client IP from *your own app backend* on a per-request basis → use
-  **Privacy Gateway** (Oblivious HTTP / OHTTP). For a consumer device VPN, see **WARP**. For reverse
+  **Oblivious HTTP Suite** (OHTTP, `products/ohttp.md`). For a consumer device VPN, see **WARP**. For reverse
   proxying / protecting an origin you own, this is the wrong product (that's the core CDN/WAF).
 - **Not** self-serve: there is no Worker binding or dashboard toggle — Cloudflare provisions it for you.
 
@@ -123,4 +123,4 @@ Privacy-safe telemetry only (no user IPs, request content, or per-connection raw
   geolocation, authentication; reference: http-headers, client-libraries, metrics, proxy-status).
 - Background: blog "A Primer on Proxies", iCloud Private Relay, Edge Secure Network; RFC 9298
   (CONNECT-UDP); IETF MASQUE & Privacy Pass working groups.
-- Related products: **Privacy Gateway** (OHTTP, request-level), **WARP** (consumer VPN).
+- Related products: **Oblivious HTTP Suite** (OHTTP, request-level → `products/ohttp.md`), **WARP** (consumer VPN).

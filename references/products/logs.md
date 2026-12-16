@@ -60,7 +60,7 @@ token on job create).
   `page_shield_events`, `spectrum_events`, `zaraz_events`.
 - **Account datasets:** Zero Trust / Gateway (`gateway_dns`, `gateway_http`, `gateway_network`, `access_requests`,
   `dns_firewall_logs`), `workers_trace_events`, `audit_logs(_v2)`, `network_analytics_logs`,
-  `casb_findings`, `dlp_forensic_copies`, `device_posture_results`, `email_security_alerts`, `email_security_post_delivery_events`,
+  `casb_findings`, `dlp_forensic_copies`, `device_posture_results`, **`zero_trust_risk_events`** (new page `logs/logpush/logpush-job/datasets/account/zero_trust_risk_events`; 6 fields: `BehaviorID`, `EventDetails` (JSON string), `RiskLevel` (int, the user's risk level when logged), `Timestamp`, `UserEmail`, `UserID` (UUID)), `email_security_alerts`, `email_security_post_delivery_events`,
   `firewall_events` and (new, 2026-10) **`http_requests`** — account-scoped twins of the zone datasets; the
   account `http_requests` page lists the **same 125 fields** as the zone one (incl. `ZoneName`) — no
   field difference documented — `websocket_analytics` (Enterprise), and more.

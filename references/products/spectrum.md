@@ -42,7 +42,7 @@ Spectrum can send each TCP connection to a Worker's `connect()` handler (`worker
   `cf workers scripts search --name <NAME>`, or List Workers `tag`). Dashboard: "Workers (tcp)" type (Pro/Business) or TCP + Origin type Worker (Enterprise). The Worker must be deployed first.
 - **Constraints:** single port (no ranges); no `origin_direct`/`origin_dns`/`origin_port`/`virtual_network_id`, Proxy Protocol or Argo. **Omit `tls`** without Spectrum Enterprise (passthrough);
   with it `tls` is `off` or `flexible` (needs an advanced/custom certificate). `startTls()` unsupported — terminate TLS in the backend behind the Worker.
-- Test: `nc <host> <port>` against the echo handler. → `spectrum/how-to/route-tcp-traffic-to-a-worker/`, `spectrum/reference/configuration-options/#worker-origin`
+- Test: `nc <host> <port>` against the echo handler. → `spectrum/how-to/route-traffic-to-a-worker/`, `spectrum/reference/configuration-options/#worker-origin`
 
 ## Config (API — no Worker binding)
 Spectrum has **no `wrangler.jsonc` binding** — it's a zone-level proxy configured via dashboard or

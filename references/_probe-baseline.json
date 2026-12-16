@@ -50,7 +50,7 @@
   "usage-based"
  ],
  "artifacts": [
-  "Workers Paid"
+  "shallow-fork"
  ],
  "automatic-platform-optimization": [
   "Origin Cache",
@@ -178,7 +178,6 @@
  ],
  "fundamentals": [
   "Account Roles",
-  "Audit Logs",
   "For Worker",
   "Manage Account",
   "Permission Groups",
@@ -228,8 +227,7 @@
   "Angle Grinder",
   "Network Analytics",
   "Workers Paid",
-  "enable-destinations",
-  "logpush-job"
+  "enable-destinations"
  ],
  "mesh": [
   "Docker Compose",
@@ -260,6 +258,9 @@
   "available-alerts"
  ],
  "observability": [],
+ "ohttp": [
+  "Cloudflare Access"
+ ],
  "ohttp-relay": [],
  "pages": [
   "Direct Upload",
@@ -329,7 +330,8 @@
  ],
  "rules": [
   "Origin Error",
-  "Response Body Buffering"
+  "Response Body Buffering",
+  "post-quantum"
  ],
  "ruleset-engine": [
   "Compression Rules",
@@ -469,6 +471,7 @@
  ],
  "wallets": [],
  "web-analytics": [
+  "Publish Workflow",
   "client-side",
   "privacy-first"
  ],
@@ -485,6 +488,7 @@
   "Use Worker Previews",
   "Zero Trust",
   "durable-objects",
+  "post-quantum",
   "self-hosted"
  ],
  "workers-ai": [

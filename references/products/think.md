@@ -56,6 +56,8 @@ bundled: `@cloudflare/codemode` (only for the deprecated execute tool). Route wi
 (`@cloudflare/ai-chat/react` is the `AIChatAgent` one) — same `cf_agent_chat_*` protocol. Think owns the transcript:
 `setMessages` only changes the client view (not saved); clear with `clearHistory()`.
 **No v6 path on the live page:** the Think page now says it *requires* v7 (the 2026-07-23 changelog's v6-or-v7 range is superseded; only `wrapAISDK()` tracing still documents both). Upgrade them together (changelog 2026-12-08): `@cloudflare/think` 0.25.1 + `@cloudflare/ai-chat` 0.12.5 with `agents` 0.35.1; stored data updates on first start, rollback unsupported. In Think 0.25.0 `beforeTurn` `tools` were listed in the prompt but not offered to the model; fixed in 0.25.1 (live lifecycle-hooks page).
+**Ahead of the docs — npm/GitHub release notes only (checked 2026-12-16):** `@cloudflare/think` latest is **0.26.0**, peer `agents` `>=0.37.0 <1.0.0` (npm). Think 0.26 / `agents` 0.37.0: set `tracing = { exporter: this.env.OTLP }` on the class to send model and tool spans through the `otlp` binding — ⚠️ content is then recorded **by default** (`content: false` for metadata only), unlike the live tracing page's `storeMessages`/`storeTools` opt-in.
+⚠️ With or without `tracing`, Think no longer writes `think_start`, `chat_submission`, `chat_interaction`, `chat_turn`, `prepare_agent`, `persist_incoming_messages`, `persist_chat_result`: a turn is one `invoke_agent` span with `chat` and `execute_tool` children — queries, dashboards and alerts on the old names break. `agents` 0.36: `Think.addMessages({ broadcast: false })` honors the option again; a tool call rejected before it ran (invalid input, unknown tool name) now shows the model the reason instead of "An error occurred.".
 
 ## Primitives (the real value)
 - **Durable execution / fibers** — `runFiber(name, fn)` registers the task in SQLite, keeps the agent
@@ -105,6 +107,7 @@ bundled: `@cloudflare/codemode` (only for the deprecated execute tool). Route wi
   `step.prompt(name, { prompt, output: zodSchema, timeout: "3 days" })` when the *steps* matter.
 
 ## Key API surface
+- **`getModel()` has no default** (throws; the live Configuration page names no default model id): return a model id string (`@cf/...` → Workers AI; a `"provider/model"` slug → AI Gateway; both resolve through the bundled `workers-ai-provider` and `getAIBinding()`, default `this.env.AI`) or a `LanguageModel`. → `agents/harnesses/think/configuration/`.
 - **Overrides:** `getModel()` (required) · `getSystemPrompt()` · `getTools()` · `getActions()` ·
   `getScheduledTasks()` · `getMessengers()` · `configureSession()` · `configureContext()` · `configureChannels()` · `getSkills()`
   (`Agent Skills`, experimental: `skills.workspace()`, `skills.r2()`) · `fetchTools` (off; allowlisted read-only fetch) · `maxSteps` (**10**) ·

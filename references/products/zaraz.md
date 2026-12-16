@@ -69,6 +69,10 @@ document.addEventListener('zarazConsentChoicesUpdated', () => { /* react */ });
 document.addEventListener('zarazConsentAPIReady', () => { /* API safe to call */ });
 ```
 A new tool gets **no purpose** assigned by default, so it skips consent — assign one explicitly.
+- **Cloudflare RUM as a Zaraz tool (changelog 2026-12-09):** **Third-party tools** > **Cloudflare Real User Monitoring** (Analytics category on `zaraz/reference/supported-tools/`)
+  loads the Web Analytics beacon through Zaraz, so it can wait for consent: assign the component to a purpose. Needs a proxied site and the Preview & Publish
+  Workflow; Web Analytics must be on **Enable with JS Snippet installation** and any other RUM loader removed. Setup + switch-back: `web-analytics/get-started/#set-up-rum-with-zaraz`, `zaraz/faq/`. Location-based consent
+  prompts (EEA/UK/CH): `zaraz/consent-management/api/#restricting-consent-checks-based-on-location` (Custom HTML tool allowed to run without consent).
 
 ## Gotchas
 - **Events not firing:** tool must be enabled (green dot), trigger conditions met, **and** consent

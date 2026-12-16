@@ -4,19 +4,25 @@
  ],
  "agent-memory": [],
  "agent-readiness": [],
- "agent-setup": [
-  "skills/list"
- ],
+ "agent-setup": [],
  "agents": [
+  "0.26",
   "0.34",
+  "0.37",
+  "1.10",
   "HookTask",
+  "RecurringDurableObjectAlarmWarning",
   "RunEndTask",
+  "auth_url: null",
   "delivered|duplicate|invalid|closed|not_found",
   "harnesses/container/",
   "migrate-to-1.x",
   "no_output",
+  "peerDependencies",
   "tts_error",
-  "turnmetrics"
+  "turnmetrics",
+  "~1.9.0",
+  "~1.9.0 || ~1.10.0"
  ],
  "ai": [
   "bria/fibo-edit-1.5",
@@ -32,6 +38,7 @@
  ],
  "ai-gateway": [],
  "ai-search": [
+  "PATCH /zones/$ZONE_ID/settings/search_for_agents",
   "RAG over a corpus",
   "indexing_options.file_summary: true",
   "pages/ai-search/agent-sdks/",
@@ -72,7 +79,19 @@
   "PATCH /accounts/$ACCOUNT_ID/pipelines/v1/sinks/$SINK_ID",
   "config.credentials"
  ],
- "basin-sql": [],
+ "basin-sql": [
+  "1.55",
+  "10.5",
+  "17.6",
+  "2.16",
+  "3.63",
+  "52 %",
+  "56 %",
+  "59 %",
+  "65 %",
+  "8.36",
+  "950 ms"
+ ],
  "billing": [
   "1.0.0-rc.5"
  ],
@@ -89,6 +108,7 @@
   "backdrop-filter",
   "background-clip: text",
   "consequential",
+  "or 0.01\u2013100, else",
   "prefers-color-scheme",
   "text-shadow",
   "toolactivated",
@@ -108,7 +128,6 @@
   "1.0.0-rc.5",
   "16 KiB",
   "2026-07-28",
-  "4.160",
   "bulk-apply",
   "cf deploy --no-provision",
   "cf o11y telemetry live-tail"
@@ -134,7 +153,6 @@
  "d1": [
   "3.50",
   "dump_options.compatibility",
-  "sqlite3_cli_only",
   "supabase2d1",
   "wrangler d1 create my-db",
   "wrangler d1 migrations apply my-db --remote"
@@ -212,11 +230,13 @@
   "1.31",
   "1.39",
   "170 %",
+  "19 %",
   "2.01",
   "2.26",
   "2.41",
   "2.73",
   "3.43",
+  "43 %",
   "49 %",
   "71 %",
   "Time Series",
@@ -274,7 +294,12 @@
   "Transparency Monitorin"
  ],
  "observability": [],
- "ohttp-relay": [],
+ "ohttp": [
+  "ohttp-relay/"
+ ],
+ "ohttp-relay": [
+  "ohttp-relay/"
+ ],
  "pages": [
   "echo val | npx wrangler pages secret put KEY --project-name=my-project",
   "migrate_pages_to_workers_guide",
@@ -312,6 +337,7 @@
   "wrangler queues create|consumer add|pause-delivery|purge"
  ],
  "r2": [
+  "1000001",
   "Standard only"
  ],
  "r2-data-catalog": [],
@@ -338,7 +364,9 @@
   "privacy_mode=redaction"
  ],
  "resource-tagging": [],
- "rules": [],
+ "rules": [
+  "Oracle Cloud Object"
+ ],
  "ruleset-engine": [],
  "sandbox": [
   "apt-get install git"
@@ -350,7 +378,10 @@
  "security-center": [
   "Cloudforce One Public",
   "Intel API quotas",
-  "Treasury Feed"
+  "Teams Standard",
+  "Treasury Feed",
+  "cf security-insights state update --scans-enabled",
+  "security-center/get-started"
  ],
  "smart-shield": [],
  "spectrum": [],
@@ -364,6 +395,7 @@
  ],
  "stream": [
   "40 %",
+  "cf stream videos copy --encoding-mode previewFirst",
   "recording.mode: \"automatic\""
  ],
  "support": [
@@ -397,7 +429,16 @@
   "workers_*"
  ],
  "think": [
-  "kimi-k2.6"
+  "0.26",
+  "0.37",
+  "chat_interaction",
+  "chat_submission",
+  "chat_turn",
+  "kimi-k2.6",
+  "persist_chat_result",
+  "persist_incoming_messages",
+  "prepare_agent",
+  "think_start"
  ],
  "time-services": [
   "Config.Time"
@@ -423,11 +464,13 @@
   "dashboard-only"
  ],
  "waf": [
+  "cf.appsec.request.failed_detections",
   "llm_prompt_custom_topic",
   "llm_prompt_injection",
   "llm_prompt_pii",
   "llm_prompt_unsafe_topic",
   "waf_content_scan",
+  "waf_credential_check",
   "waf_score",
   "waf_signature"
  ],
@@ -466,6 +509,7 @@
   "npx workerd serve ."
  ],
  "workers-ai": [
+  "66 %",
   "llama-3.2-1b/3b-instruct"
  ],
  "workers-vpc": [
@@ -474,6 +518,7 @@
  ],
  "workflows": [],
  "zaraz": [
-  "request.cf?.region"
+  "request.cf?.region",
+  "zaraz/consent-management/api/#restricting-consent-checks-based-on-location"
  ]
 }

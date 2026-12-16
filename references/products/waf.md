@@ -60,7 +60,7 @@ Each phase is a separate ruleset (entrypoint) per zone — you cannot mix phases
   rule to act. Attack score is 1 (malicious) → 99 (clean).
 - **Failed detections (2026-10-09, all plans)**: `cf.appsec.request.failed_detections` (`Array<String>`, default
   `[]`) = IDs of detections that *reported a failure*; deduped, unordered → choose fail-open/closed:
-  `len(cf.appsec.request.failed_detections) gt 0`. IDs (ruleset-engine field reference, 2026-10-31): `waf_score`,
+  `len(cf.appsec.request.failed_detections) gt 0`. IDs (on the ruleset-engine `cf.appsec.request.failed_detections` page, re-read 2026-12-15 — unchanged; not repeated on `waf/` pages): `waf_score`,
   `waf_signature`, `waf_content_scan`, `waf_credential_check`, `llm_prompt_pii`, `llm_prompt_injection`,
   `llm_prompt_custom_topic`, `llm_prompt_unsafe_topic`.
   Zone/account custom + rate limiting, zone Request Header Transforms; grants no detection your plan lacks.
@@ -102,6 +102,8 @@ Each phase is a separate ruleset (entrypoint) per zone — you cannot mix phases
   (`waf/payload-logging/configuration/`, account or zone public key; Enterprise only) and add a custom rule using any field with the **`cf.llm.prompt`** prefix
   (`.pii_detected`, `.injection_score`, `.token_count`, …). A match stores the extracted prompt, or the **full request body** if none was extracted. This replaces the old *AI Security Log Mode Ruleset*
   procedure (changelog); `.../ai-security-for-apps/log-mode-vs-production-mode` no longer exists (use the *Log* action, Enterprise only, to validate without mitigating). Detection handles only `application/json`.
+- **Prompt injection model update (changelog-only, 2026-12-08):** an updated prompt injection detection model is deployed for AI Security for Apps;
+  expect changes in observed `cf.llm.prompt.injection_score` values (score 1–99 per the live `waf/` page) — re-check thresholds in rules. Page: `waf/detections/ai-security-for-apps/prompt-injection/`.
 - **Payload logging** (`waf/payload-logging/`, **Enterprise only**): records the matched string plus nearby request content for **managed rules and custom rules** — **not rate limiting rules**; only requests
   matched *after* it is enabled (no backfill); if several rules inspect the same field, the payload is the last match. Encrypted with your **base64 X25519 public key (32 bytes)**; Cloudflare keeps only the public key.
   **Scopes** (`waf/payload-logging/configuration/`): *account default* (managed + custom rules, every zone without an override) → *zone override* (replaces it for that zone) → *managed ruleset key* (**legacy**, Managed Rules only,

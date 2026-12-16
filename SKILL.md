@@ -189,7 +189,7 @@ Pick a product, then read `references/products/<slug>.md` for depth. If nothing 
 - **MoQ** — Protocol for live media → products/moq.md
 - **Pages** — Build full-stack, serverless applications globally with minimal configuration → products/pages.md
 - **Basin Pipelines** — Streaming ingestion + SQL transforms + delivery to R2 as Iceberg/Parquet/JSON (GA 2026-10-01, formerly Cloudflare Pipelines) → products/basin-pipelines.md
-- **OHTTP Relay** (formerly Privacy Gateway) — Implement the Oblivious HTTP IETF standard to hide client IPs from app backends → products/ohttp-relay.md
+- **Oblivious HTTP Suite** (OHTTP Gateway + OHTTP Relay, formerly Privacy Gateway) — Managed Oblivious HTTP gateway (paid-zone add-on) or relay (closed beta) to hide client IPs from app backends → products/ohttp.md
 - **Privacy Proxy** — A MASQUE-based forward proxy that protects user privacy while preserving geolocation accuracy → products/privacy-proxy.md
 - **Queues** — Reliably send and receive messages without the egress fees → products/queues.md
 - **R2** — Store large amounts of unstructured data without egress fees → products/r2.md
@@ -218,7 +218,7 @@ Pick a product, then read `references/products/<slug>.md` for depth. If nothing 
 
 ## Coverage boundary — the 17 live products this skill does NOT curate
 
-The catalog above is 98 files against **113 live products** (`scripts/update-check`, 2026-12-09). The other 15 have no reference file here,
+The catalog above is 98 files against **113 live products** (`scripts/update-check`, 2026-12-15). The other 15 have no reference file here,
 and until 2026-09-04 the skill never said so: a question about Access hit silence, and silence is
 where pre-trained guessing fills in. Say "atlas does not cover this" and route, rather than answering
 from memory.

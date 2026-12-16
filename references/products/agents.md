@@ -114,6 +114,11 @@ Pi Durable owns loop, transcript and recovery in the DO's SQLite (`pi_` tables);
 optional peers at `~1.8.0` (Agents SDK 0.35 uses Pi 1.8; each `agents` release supports one Pi minor). **No going back:** the first time a DO starts on Pi 1.8,
 Pi changes the stored session-data format; Pi 1.6 and 1.7 cannot open it, so deploying an earlier-Pi SDK makes those objects fail to start — **fix forward on Agents SDK 0.35.0+**, never roll back (0.34 = Pi 1.6).
 Changelog-only (2026-12-08, 0.35.1 needs all four Pi packages at `~1.8.0`): try the upgrade on a **Worker Preview** first (own DO namespace + storage: deploy the old version, use it, then the upgrade); Pi 1.8 refuses an empty `operationId` (or a lone surrogate/NUL) with `StorageRequestError`, and an object already storing one cannot migrate. Upgrade `@cloudflare/ai-chat` 0.12.5 + `@cloudflare/think` 0.25.1 together with `agents` 0.35.1 (stored data updates on first start; rollback unsupported). `session.watch()`, `session.continue()` re-runs without a new message.
+**Ahead of the docs — npm/GitHub release notes only (checked 2026-12-16; the live Pi page still says `~1.8.0` / SDK 0.35):** `agents` latest is **0.37.0** (2026-12-15).
+0.36.0 moved the Pi peers to `~1.9.0`; 0.36.1+ accept `~1.9.0 || ~1.10.0` (npm `peerDependencies`), so the "one Pi minor per release" rule no longer holds there. 0.36.0 also: OpenCode 2.5.0 supported (peer range still `^2.2.3`);
+a running task wakes every 10 s instead of 5 s (stops `RecurringDurableObjectAlarmWarning` on turns over 50 s); readonly connections get MCP servers with `auth_url: null`, and a tool result, tool approval or pushed transcript from one is ignored;
+Gemini 3+ can continue a turn after another model's tool calls. 0.36.1: `AgentClient.call()` no longer re-sends a queued RPC that already rejected while offline (could run twice). 0.36.3: `AIChatAgent` stores only the tool calls its own model made.
+**0.37.0 = OTLP tracing, read before deploying** — see Observability below. Upgrade together: `@cloudflare/think` 0.26.0 and `@cloudflare/ai-chat` 0.13.0 require `agents` >=0.37.0.
 **Tools that wait**: a tool returns a tool park `{ kind: "sleep", signals, until }` (or `{ kind: "wait", on, policy }`) instead of a result and Pi re-runs it on a signal or deadline,
 holding no invocation so the DO can hibernate; deliver with `harness.signal()` (not `pi.signal()`), results `delivered|duplicate|invalid|closed|not_found`.
 `submit()`/`continue()` take `notify` (park on a subagent's `SubmissionSettled`) and `onAbort: "keep"`; a `beforeTool` hook can park for approval (it returns `{ sleep: { signals, until } }`, nested unlike a tool park); `init` seeds a session
@@ -157,9 +162,18 @@ Route with `routeAgentRequest(request, env)` (and `routeAgentEmail` for email). 
 
 ## Observability: agent traces (2026-08-04)
 Traces show each **agent turn** with its model calls, tool runs, approvals, token usage and Workers
-runtime operations. Enable `traces` (`enabled: true`) under `observability` in `wrangler.jsonc`;
+runtime operations (`agents/runtime/observability/tracing/`). In `wrangler.jsonc` under `observability` enable **both** `traces`
+(`enabled: true`) **and** `agents` (`enabled: true`): the Agents tab and the agent traces API list a Worker only when it opts in with
+`observability.agents.enabled` (Wrangler may warn `Unexpected fields found in observability field: "agents"` and still deploys it).
 **Think and Flue apps emit agent traces automatically**; for **direct AI SDK calls** wrap the namespace
-once with `wrapAISDK()` (AI SDK v6 and v7; supply the agent identity fields on each call, v7 via `runtimeContext`).
+once with `wrapAISDK()` from `agents/observability/ai` (AI SDK v6 and v7; supply the agent identity fields on each call, v7 via `runtimeContext`).
+Span tree: `invoke_agent` → `chat` / `execute_tool` → `tool_approval`. **Payloads (live page):** Think and `wrapAISDK()` store none by default —
+opt in with `storeMessages` / `storeTools`; Flue stores them by default (`content: false` to stop). Session replay shows no images; payloads may be truncated.
+**Cost:** since December 1, 2026 agent traces count toward account-level ingestion and storage under Cloudflare Observability pricing; seven-day retention.
+**SDK 0.37.0 (release notes only, not on the live page yet):** GenAI spans can go through the `otlp` binding — `tracing = { exporter: this.env.OTLP }` on `Think` / `AIChatAgent`,
+`wrapAISDK(ai, { tracing: { exporter: env.OTLP } })`, `otlpTracing()` from `agents/observability` + `ctx.waitUntil(tracing.flush())` in a plain Worker. ⚠️ With `tracing` set, **content is recorded by default**
+(messages, system instructions, tool definitions, arguments, results, error text): `content: false` keeps metadata only; `storeMessages`/`storeTools` no longer limit what OTLP records.
+⚠️ `PiHarness` / `piTracing({ exporter })` sent metadata only in 0.36 and send content in 0.37 with the same code. ⚠️ Workers custom spans written without `tracing` are still written but **no longer reach the Agents view**. Nothing is sent to OTLP unless you set `tracing`.
 
 ## File system — `@cloudflare/computer` (`agents/tools/filesystem/`)
 `new Workspace({ storage: this.ctx.storage })` in a Durable Object: a persistent SQLite-backed working

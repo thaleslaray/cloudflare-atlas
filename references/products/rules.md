@@ -38,8 +38,8 @@
   redirects, multi-origin retry). The bridge between Rules and Workers; runs in the Workers runtime
   but with tight limits (see below).
 - **Custom Errors** — serve custom content for origin/Cloudflare/Worker error responses.
-- **Cloud Connector** — route matching traffic to a public cloud bucket/service (AWS/GCP/Azure).
-  Currently in **beta** (available on all plans).
+- **Cloud Connector** — route matching traffic to a public cloud bucket/service: Cloudflare R2 (public, custom domain — not `r2.dev`), AWS S3, Google Cloud Storage, Azure Blob Storage, Oracle Cloud Object Storage.
+  **Generally available** on all plans (the live page no longer says beta). It routes but does not authenticate. **AWS China Regions** S3 hostnames (changelog 2026-12-11; `rules/cloud-connector/providers/`): `*s3.<REGION>.amazonaws.com.cn`, `*s3.dualstack.<REGION>.amazonaws.com.cn`, `*s3-website.<REGION>.amazonaws.com.cn` (no `s3-website-<REGION>` form there); **API or Terraform only — the dashboard does not accept them yet**.
 - **Page Rules** — **deprecated/legacy** URL-pattern actions. Use the modern rule products above for
   new work; migrate existing Page Rules where possible.
 
@@ -83,6 +83,7 @@ All of these take **precedence over Page Rules**.
     `rules/transform/examples/sign-private-storage-requests/` — Cloud Connector routes to the bucket + Request Header Transform sets date, payload-hash and `Authorization` headers. Caveats from
     that page: the filter must exclude visitor `Authorization`/`x-amz-*`/`x-goog-*` headers and `http.request.headers.truncated`; sign the literal bucket hostname (Transform runs before Cloud Connector sets `Host`);
     GET/HEAD without body, one object path only; bypass cache while testing; secrets in expressions are readable by anyone with config access.
+  - **`cf.tls_client_key_exchange_group`** (String; changelog 2026-12-11; `ruleset-engine/rules-language/fields/reference/cf.tls_client_key_exchange_group/`): TLS key exchange group negotiated between client and Cloudflare (not Cloudflare→origin). Values include `X25519MLKEM768` (hybrid post-quantum), `X25519`, `P-256`; returns `UNK` (group unknown), `NONE` (no named group) or `""` (no client TLS metadata). A classical value does not prove the client lacks post-quantum support. Use in a WAF custom rule, e.g. `(http.request.uri.path eq "/login" and not cf.tls_client_key_exchange_group in {"X25519MLKEM768"})` with Block — it acts on the HTTP request after the handshake, unlike a hostname-wide minimum TLS version. To measure adoption, a Request Header Transform can set `X-TLS-Key-Exchange-Group` to the field (changelog-only).
   - **`cf.appsec.request.failed_detections`** (2026-10-09) also works in zone Request Header Transform Rules (→ `waf.md`).
 
 ## Gotchas

@@ -42,8 +42,8 @@ Adjacent AI-flavored products (not the core five):
   Cloudflare itself; an operations tool, not a building block (`products/agent-lee.md`).
 
 ## Model catalog (`ai/models/`) — one catalog, two hosting modes
-Measured 2026-12-09 on `ai/llms.txt`: **327 model pages** (excluding the catalog index; the `ai/models/` page says "We found 327 models") in 36 vendor slugs — 76 `@cf` (`Cloudflare-hosted`, Workers AI
-GPUs, id `@cf/<author>/<model>`) and 251 `Third-party` (35 vendor slugs, proxied through AI Gateway, id
+Measured 2026-12-15 on `ai/llms.txt` (counted every `ai/models/<id>/index.md` link, grouped by vendor path segment; the catalog index excluded): **334 model pages** (the `ai/models/` page says "We found 334 models"; was 327 on 12-09) in 36 vendor slugs — 78 `@cf` (`Cloudflare-hosted`, Workers AI
+GPUs, id `@cf/<author>/<model>`) and 256 `Third-party` (35 vendor slugs, proxied through AI Gateway, id
 `<vendor>/<model>`, e.g. `openai/gpt-4.1`). **Same call path for both:**
 `env.AI.run(id, input, { gateway: { id } })`; over REST, text models take `/ai/v1/chat/completions`
 and every modality takes `/ai/run` with `{ "model", "input" }`. Each model page carries context
@@ -57,15 +57,15 @@ bill in Neurons → `products/workers-ai.md`.
 
 | vendor slug | pages | what it hosts |
 |---|---|---|
-| `@cf` | 76 | Workers AI open models: mostly text generation, plus text-to-image, embeddings, ASR, TTS, translation, classification; includes Cloudflare's own `@cf/cloudflare/clef` / `clef-omni` (decisions) and `clairic` (typed-value extraction, preview), `@cf/daily-co/phonellm-mini-alpha-2` (voice agents), and — new 2026-11-12 — `@cf/google/embeddinggemma-2` (multimodal embeddings) and `@cf/thinkingmachines/inkling-2-small` (reasoning, vision) |
-| `openai` | 38 | mostly text generation; image, TTS, ASR |
+| `@cf` | 78 | Workers AI open models: mostly text generation, plus text-to-image, embeddings, ASR, TTS, translation, classification; includes Cloudflare's own `@cf/cloudflare/clef` / `clef-2` / `clef-omni` (decisions) and `clairic` (typed-value extraction, preview), `@cf/daily-co/phonellm-mini-alpha-2` (voice agents), and — new 2026-11-12 — `@cf/google/embeddinggemma-2` (multimodal embeddings) and `@cf/thinkingmachines/inkling-2-small` (reasoning, vision) |
+| `openai` | 39 | mostly text generation (new: `openai/gpt-6.3-astra`, `Responses` + `Chat Completions`, 1,050,000-token context, short-context `$8.00`/M input · `$40.00`/M output, long-context `$16.00` · `$60.00`); image, TTS, ASR |
 | `google` | 33 | Gemini text generation (incl. `gemini-4-argon`, `gemini-4-carbon`); video generation/editing with native audio (Veo, `gemini-omni-1.2-flash`), Nano Banana images (incl. `nano-banana-2.1`), TTS (`gemini-3.8-flash[-lite]-tts`) |
-| `xai` / `alibaba` | 15 each | Grok text generation, image, video, ASR, TTS, a websocket voice model / Qwen text generation, Wan / HappyHorse video, Qwen images |
+| `xai` / `alibaba` | 15 / 17 | Grok text generation, image, video, ASR, TTS, a websocket voice model / Qwen text generation, Wan / HappyHorse video, Qwen images; new: `alibaba/happywan` and `alibaba/happywan-prime` (text-to-video, 2–45 s, 480P/720P/1080P, billed per second: `happywan` `$0.05`/`$0.14`/`$0.20` at 480p/720p/1080p, Prime `$0.068`/`$0.14`/`$0.28`) |
 | `recraft` / `recraft-ai` | 15 / 4 | text-to-image (V4.1 family incl. `recraftv4-1-flash`), incl. SVG variants / `recraft-ai/recraft-20b-svg`, `recraft-ai/recraft-v3-svg`, `recraft-ai/recraft-creative-upscale`, `recraft-ai/recraft-crisp-upscale` |
 | `anthropic` | 15 | Claude text generation (`Anthropic Messages` format), incl. `claude-haiku-5.5` and `claude-fable-5.2` |
 | `minimax` | 19 | video (Hailuo, `h3` family), text generation, TTS, music |
 | `pruna` / `bytedance` | 10 / 12 | image/video editing and generation / `text-to-video`, `text-to-image` |
-| `black-forest-labs` | 9 | FLUX text-to-image (incl. `flux-3-image-klein`); `flux-3-video`, one video upscale |
+| `black-forest-labs` | 11 | FLUX text-to-image (incl. `flux-3-image-klein`); new: `flux-1.1-pro` (ZDR, custom sizes up to 1440×1440, `$0.04` per image) and `flux-3.1-image` (generate + edit, fast/quality mode, up to 10 reference images, bounding boxes, masks; `$0.01` per provider unit); `flux-3-video`, one video upscale |
 | `meta` | 7 | Muse Spark / Muse Wonder agentic and coding models (`muse-spark-open` is open weights) |
 | `elevenlabs` / `bria` | 7 / 2 | TTS, music, sound effects / `bria/rmbg-3.0` (background removal, PNG cutout, `$0.018` per image) and `ad-delayer` (flat ad image to editable layers); the FIBO and older background-removal pages are gone (see below) |
 | `topaz` / `krea` | 5 / 4 | Gigapixel image upscalers, Starlight video enhancement / text-to-image and editing (`krea-3`, beta) |

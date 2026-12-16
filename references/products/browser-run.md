@@ -70,7 +70,7 @@ const browser = await puppeteer.launch(env.MYBROWSER);
 const page = await browser.newPage();
 await page.goto("https://example.com");
 const img = await page.screenshot();
-await browser.close(); // ALWAYS — wrap in try/finally
+await browser.close(); // one-off sessions: call this in a `finally` block
 ```
 - Playwright: Cloudflare ships its own fork; same API, connects to the binding.
 - Pairs with: **KV/R2** (cache screenshots/PDFs), **Durable Objects** (persist a long-lived
@@ -130,6 +130,15 @@ Workers, built for AI agents rather than for full web-app fidelity.
   `quickAction("screenshot", { url, browser: "kitesurf" })` (any other engine name fails validation).
 - Docs: `developers.cloudflare.com/browser-run/kitesurf/`.
 
+## Lab sessions (`browser-run/features/lab/`)
+Experimental pool with experimental Chrome features on (e.g. WebMCP needs one) and **WebGL/WebGL2** via SwiftShader (software rendering,
+no GPU — complex 3D scenes are slow). **Standard sessions and Quick Actions do not support WebGL:** `canvas.getContext("webgl")`/`("webgl2")` return `null`
+(Chrome 159 allows SwiftShader only for trusted content; lab GPU process runs in an extra sandbox). Start one with `lab=true` on
+`.../browser-run/devtools/browser?keep_alive=600000&lab=true`, `lab: true` in `launch()`/`acquire()` (Puppeteer, Playwright, Browser binding API) or
+`/script`, `cf browser-run devtools browser create --lab --keep-alive 300000 --targets` (ms), or `wrangler browser create --lab --keep-alive 300`.
+Limits: experimental, not for production, Browser Run may change lab config any time; **Quick Actions do not run in lab sessions**;
+Kitesurf does not render WebGL; session recordings do not capture WebGL.
+
 ## Concepts
 - **Browser hours** — wall-clock time a browser is alive; shared across all methods (Quick Actions
   and Sessions both draw from it).
@@ -145,18 +154,24 @@ Workers, built for AI agents rather than for full web-app fidelity.
   `@cloudflare/puppeteer` ≥ 1.1.0 / `@cloudflare/playwright` ≥ 1.3.0 (older = single-connection).
 
 ## Gotchas
-- **Always `browser.close()`** in a `try/finally`. A leaked session keeps consuming browser time
+- **One-off sessions (`launch()`): call `browser.close()` in a `finally` block** so the session ends even if your code throws. A leaked session keeps consuming browser time
   until idle timeout — the #1 cause of surprise usage / hitting the free 10-min/day cap.
 - **`429 Too many requests`** — respect `Retry-After`; rate limits are per-second (Paid) or
   per-10s (Free). Distinct from `429 Browser time limit exceeded for today` (daily cap on Free).
 - **Free vs Paid mismatch after upgrade** — if still capped at 10 min/day after upgrading,
   **redeploy** the Worker so usage re-associates with the new plan.
+- **Quick Actions validation (changelog-only, 2026-12-09):** `waitForTimeout` must be **less than** `actionTimeout` (default 60 s when
+  unset, so `waitForTimeout` ≥ 60 s without a larger `actionTimeout` now returns `400` at once instead of `422` after ~2 min; `waitForSelector`
+  is not checked; also applies to `/snapshot` and `/crawl`). `viewport.width`/`height` must be whole numbers 0–10,000,000 and
+  `viewport.deviceScaleFactor` `0` or 0.01–100, else `400`. `/scrape` and `/links` now apply `addScriptTag`, `addStyleTag`,
+  `waitForSelector`, `waitForTimeout` (they were accepted but ignored). Timers: `browser-run/reference/timeouts/` (`waitForTimeout` "Must be less than `actionTimeout`").
 - **Session isolation** — when reusing sessions, use incognito browser contexts
   (`createBrowserContext`) to isolate cookies/cache between tasks.
 - Audit closures via `puppeteer.history()` — sessions closing as `BrowserIdle` (vs `NormalClosure`)
   mean you forgot to close them. Sessions also close on Browser Run platform releases.
-- **Chrome 152** (2026-10-30) is the default. Quick Actions' default User-Agent now says `Chrome/152.0.0.0` (was 119) — don't
-  allowlist on it (changes with Chrome); override via `userAgent`. `/links` returns absolute URLs.
+- **Chrome 159** (changelog-only, 2026-12-14; was 152 from 2026-10-30). The earlier note that Quick Actions' default User-Agent says
+  `Chrome/152.0.0.0` (was 119) is not on any live page now — don't allowlist on it (changes with Chrome); override via `userAgent`.
+  `/links` returns absolute URLs.
 - **Local dev (2026-11-13):** under `npx wrangler dev`, Puppeteer, Playwright, CDP and `.quickAction()` run
   against **Chrome on your machine** (before, `.quickAction()` failed locally with `The RPC receiver does not
   implement the method "quickAction"`). Two exceptions: `json` returns **placeholder data** shaped like your

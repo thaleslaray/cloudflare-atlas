@@ -49,6 +49,12 @@ There is no `wrangler.jsonc` binding — it's a `<script>` tag, not a Worker res
 - **Proxied sites (orange-cloud):** enable **automatic setup** in the dashboard — Cloudflare injects
   the beacon on every page; no code change. Reports to your own `/cdn-cgi/rum`. **Pages** projects
   get one-click enable under **Metrics** (injected on next deploy).
+- **Load the beacon through Zaraz (changelog 2026-12-09; steps on `web-analytics/get-started/#set-up-rum-with-zaraz`):** site must be proxied;
+  turn on Zaraz **Preview & Publish Workflow**, then **Third-party tools** > **Add new tool** > **Cloudflare Real User Monitoring**; save as draft
+  (creates a Web Analytics site set to **Enable with JS Snippet installation** if the zone has none), optionally assign a consent purpose, then in
+  Web Analytics > **Manage site** pick **Enable with JS Snippet installation** (and remove any other loader — manual snippet, Pages, tag manager,
+  Zaraz Custom HTML RUM tool) before **Publish**. Switching back: disable the Zaraz tool and publish first, then choose **Enable** /
+  **Enable, excluding visitor data in the EU (EEA, GB, CH)** (`zaraz/faq/`); Web Analytics auto-injection ignores Zaraz consent settings.
 - **Same apex = same token:** one token covers all subdomains of the same apex (postfix match).
 
 ## Site & rule API (`/accounts/{account_id}/rum/…`)

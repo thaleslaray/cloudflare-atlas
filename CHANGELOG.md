@@ -12,6 +12,83 @@ One entry per pass. Newest first.
 
 ---
 
+## 2026-12-16
+
+**Small follow-up pass by the main session, two files. Trigger: the operator asked whether the Agents SDK is still beta; `npm view agents` showed 0.36.2 and then 0.37.0 while `agents.md` described 0.35. Copies were in sync before starting.**
+
+**Detected.** `agents` on npm: 0.36.0 (12-10), 0.36.1 / 0.36.2 (12-14), 0.36.3 / 0.37.0 (12-15); `@cloudflare/think` 0.26.0 and `@cloudflare/ai-chat` 0.13.0 (12-15). **None of it appeared in the weekly check**: the Cloudflare changelog of 12-08..12-14 has no entry for 0.36, and the live docs still describe SDK 0.35 / Pi `~1.8.0`. The page diff and the changelog feed are both blind to an SDK release that ships before its docs.
+
+**Curated**
+- `agents.md` 206→220 — Observability section rebuilt on the live `agents/runtime/observability/tracing/` page: `observability.agents.enabled` is required for the Agents tab (the file only had `traces`), span tree, payload defaults per integration, agent traces billed since 2026-12-01, seven-day retention. New block labelled **release notes only**: 0.36.0–0.36.3 (Pi `~1.9.0 || ~1.10.0` peers, OpenCode 2.5.0, readonly connections ignoring tool results/approvals and getting `auth_url: null`, 10 s task wake, double-run RPC fix) and 0.37.0 (OTLP tracing via `tracing = { exporter }`, content recorded by default, Pi tracing default flipped, Workers custom spans no longer feed the Agents view).
+- `think.md` 187→189 — Think 0.26.0 (peer `agents` `>=0.37.0 <1.0.0`), `tracing` on the class, the span names Think stopped writing, two 0.36 fixes. Labelled release notes only.
+- `_curation-guide.md` — row for `agents.md` at 220.
+
+**Link fix found by the close gate.** `spectrum/how-to/route-tcp-traffic-to-a-worker/` started to 301 to `spectrum/how-to/route-traffic-to-a-worker/` (the page dropped "tcp" from its slug); pointer updated, the page behind it was **not** re-read.
+
+**Gates.** After `--close`, phase 1 again: no drift, no new subtree, links clean, copies in sync. 18 new NOT FOUND tokens: 17 are the release-notes-only tokens added today in `agents.md` / `think.md` (expected, on no live page); 1 was real — `basin-pipelines.md` said "Limit Increase Request Form", the live limits page now has a **Request a limit increase** dashboard flow (fixed). Verify baseline re-recorded.
+
+**Sources.** Live pages read today: `agents/runtime/observability/tracing`, `agents/agent-class/readonly-connections`, and the version lines of `agents/harnesses/pi`, `opencode`, `think`. Everything about 0.36–0.37 comes from the GitHub release notes of `cloudflare/agents` and npm metadata (`peerDependencies`, publish dates) — **not** from developers.cloudflare.com.
+
+**Deferred**
+1. The 0.37.0 release notes were truncated at 5,000 characters when read: its "Minor Changes" / "Patch Changes" lists were **not read**. The repo docs it links (`docs/agents/observability.md`, the four `migration-to-otlp-tracing*.md` guides) were not read either.
+2. The live docs contradict the 0.37 notes on payload defaults (live: off by default, opt in with `storeMessages`/`storeTools`; notes: on by default once `tracing` is set). Both are in the files, labelled. Re-read `agents/runtime/observability/tracing/` and `agents/harnesses/pi/` when the docs catch up, and drop the "ahead of the docs" blocks then.
+3. Whether Pi 1.9 / 1.10 change the stored session format again (the 1.8 no-rollback rule) is not stated in the notes read. `@cloudflare/ai-chat` 0.13.0 notes not read.
+4. No check exists for "npm is ahead of the skill". Candidate for `scripts/refresh`: compare `npm view agents version` (and `@cloudflare/think`, `cf`, `wrangler`) with the versions the files cite. Not built.
+5. Everything in the 2026-12-15 Deferred list is carried over unchanged.
+
+---
+
+## 2026-12-15
+
+**Refresh pass on the 2026-12-14 weekly check: 24 product files — `ohttp.md` and `artifacts.md` by the main session, 20 by three Sonnet agents on disjoint sets (~0.63 M tokens); the main session spot-checked six agent claims against the live pages (all held) and ran the gates. Copies were in sync before starting.**
+
+**Detected (2026-12-14).** live=113 / known=113, but one slug swapped: **`ohttp` NEW, `ohttp-relay` GONE** (rename; `ohttp-relay/` 301s to `ohttp/relay/`). New subtree `ohttp` (+13 pages); gone `security-center/get-started` (301 to `security/security-insights/how-it-works/`). 15 single-page additions. Stale status: `artifacts.md` said beta, changelog says GA (2026-12-10). 13 new NOT FOUND tokens (ohttp-relay 8, waf 2, browser-run 1, privacy-pass 1, security-center 1). API slices 5 days old, health gates all zero.
+
+**The rename hid a launch.** `ohttp` is not only the old Relay under a new path: 5 of the 13 pages document **Cloudflare OHTTP Gateway**, a new self-serve product (zone add-on on Pro/Business/Enterprise, 1MM requests/month free then $5/MM, 1000 RPS per Gateway). A slug swap alone would have missed it.
+
+**Curated**
+- `ohttp.md` NEW name, 138 lines (was `ohttp-relay.md`, 105) — all 13 pages read. Gateway: enablement (`cf ohttp-gateway enablement create|get`, `PUT/GET/DELETE /zones/{zone_id}/settings/ohttp-gateway`), `/.well-known/ohttp-gateway`, key config host, authentication (Privacy Pass client-to-relay, Access relay-to-gateway), two log events per request and outer `200` even on origin errors, pricing and limits. Relay: unchanged content re-read; relay-or-gateway decision rules; "never Cloudflare on both hops". `ohttp-relay.md` and `privacy-gateway.md` kept as stubs pointing to `ohttp.md`. `SKILL.md` catalog, `_known-products.txt`, `privacy-pass.md` and `privacy-proxy.md` pointers updated.
+- `artifacts.md` 113→144 — GA on all plans; Workers Free allowances; operation ratios (reads 100:1, token ops 5:1); repository charge announced, not started; limits table rebuilt (push 64 MiB, 50,000 objects, file 32 MiB, 100,000 entries per folder, namespace name 2–63); shallow fork with its status codes; forks are serialized per repo; `cf artifacts …`; local simulator is the default binding mode.
+- `browser-run.md` 191→206 — Lab sessions (WebGL/WebGL2 via software rendering), Quick Actions validation (changelog-only), Chrome 159 (changelog-only).
+- `security-center.md` 100→114 — scans on/off (`scans_enabled`, `cloudflare_security_insights_configuration`), `security.txt` per zone (`cloudflare_security_txt`, 2,048-byte cap), how-it-works re-pointed.
+- `waf.md` 170→172 — prompt-injection model update (changelog-only); source note for the two flagged tokens.
+- `zaraz.md` 108→112 · `web-analytics.md` 110→116 — Cloudflare RUM as a Zaraz tool. `api-shield.md` 108→112 — Schema analytics beta (changelog-only).
+- `workers-ai.md` 207 — `clef-2`, `deepseek-v4.1-flash-1214` (1017 aliased to it on 2026-12-28, changelog), Clairic 32 images/pages; 78 `@cf` pages. `ai.md` 90 — 334 model pages (78 + 256 third-party); `gpt-6.3-astra`, `happywan`, `happywan-prime`, `flux-1.1-pro`, `flux-3.1-image`.
+- `ai-gateway.md` 186→188 — policy spend alerts, Enterprise/volume pricing. `ai-search.md` 208→209 — Search for Agents via API (`/zones/$ZONE_ID/settings/search_for_agents`). `think.md` 186→187 — `getModel()` has no default.
+- `fundamentals.md` 127→133 — Organization roles; recovery by domain verification (reconciled with the 2026-12-09 section). `r2.md` 101→104 — 2027 pricing post re-read in full (only Standard storage changes), operation classes. `stream.md` 99→101 — preview-first encoding, one generated caption. `rules.md` 133→134 — `cf.tls_client_key_exchange_group`, S3 in AWS China Regions. `logs.md` — `zero_trust_risk_events` dataset. `basin-catalog.md` 88→89 — data location. `basin-sql.md` 98→100, `k2.md` — latency posts (changelog-only).
+- `agents.md` — `ai.decision()` line re-verified, not changed. `_curation-guide.md` — one row with the lengths measured today (closes most of 2026-12-09 item 8).
+
+**Corrections (errors that would have shipped)**
+- `artifacts.md`: "Workers Paid only; Free tier = Unavailable", "10 GB per repo", "open beta, billing starts 2026-10-14" — all stale.
+- `ai-gateway.md`: Unified Billing rate limit is 200 requests per 60 seconds **per account, shared by all gateways**, not per gateway (spot-checked on `ai-gateway/reference/limits`).
+- `workers-ai.md`: `clairic` promo price ended; it is `$0.24`/M now.
+- `rules.md`: Cloud Connector is generally available, not beta; provider list now includes Oracle Cloud (spot-checked).
+- `basin-catalog.md`: "does not support R2 buckets in a non-default jurisdiction" is on no live page; FedRAMP Moderate is supported in beta (spot-checked).
+- `security-center.md`: on-demand scans are on all plans (5 per account per rolling 24 hours), not Business/Enterprise/"Teams Standard"; Administrator Read Only **can** view insights.
+- `browser-run.md`: "always `try/finally`" → `browser.close()` in a `finally` block for one-off sessions, `browser.disconnect()` for reused ones; Chrome 152 is on no live page.
+- `cf.md`: version floors "`cf` 1.0.0-beta.29+, Wrangler 4.160.0+" (custom API headers) and "≥1.0.0-beta.13" (`worker.assets.basePath`) are on no live page; removed.
+
+**The 13 NOT FOUND tokens.** 9 were the rename (fixed by `ohttp.md` and the `privacy-pass.md` pointer). `try/finally` and `Teams Standard` were real staleness (fixed). `cf.appsec.request.failed_detections` and `waf_credential_check` are **correct**: they live on the `ruleset-engine` field reference, outside the `waf/` corpus the gate reads.
+
+**Gates.** `--close` promoted the workbench but stopped at the page baseline: `pagediff.py` refused to record because `ohttp-relay` went 6 → 0 pages. That is the rename, verified by the 301, so the baseline was written with `pagediff.py --init --force` and synced back by hand — **`scripts/refresh --close` has no way to pass `--force`**. Phase 1 was then run again: no structural drift, no new subtree, link and pointer gates clean, copies in sync. It reported 27 new NOT FOUND tokens, each reviewed: 14 are changelog-only figures (Basin SQL, K2, Clairic), 3 are the intentional `ohttp-relay/` and `security-center/get-started` rename notes plus the quoted old "Teams Standard" wording, 2 are the WAF fields that live under `ruleset-engine`, and the rest are present on the live pages in a form the tokenizer does not match (`cf security-insights state update --scans-enabled`, `cf stream videos copy` + `--encoding-mode previewFirst`, `Oracle Cloud - Object Storage`, `1,000,001`, the Search for Agents `PATCH` path, a Zaraz anchor, a Browser Run viewport range). Blindness rose by one term in `rules`, `workers` (`post-quantum`) and `web-analytics` (`Publish Workflow`). Verify and probe baselines re-recorded after that review.
+
+**API not re-sliced.** `references/api/` is from the 2026-12-09 spec (health gates all zero). The OHTTP Gateway enablement routes are already in `references/api/zone-settings.md`.
+
+**Deferred**
+1. **BYOIP has no product file.** New page `byoip/delegate-a-prefix` (dashboard: whole prefix, only to accounts you are a member of; API: partial CIDRs, any account) was skimmed, nothing written. Needs a `byoip.md` or a pass over the files that mention it. Also carries "BYOIP own ASN" from 2026-12-09.
+2. Not curated from this week: Cloudflare One items (traffic profiles, Gateway device targeting, public paths without an Access Bypass app, `cloudflare-one/traffic-controls/traffic-profiles`) — sibling `cloudflare-one` skill, still not checked whether it covers them or the 9 `cli-commands` pages; Radar CVE insights / Zero Wire APIs (no product file); Containers and `cf` 1.0 items were already curated on 2026-12-09; Cloud Workload Security proxy 0.3.0; WAF emergency releases.
+3. `ohttp.md`: Gateway pages are days old (2026-12-11) — the `cf ohttp-gateway …` commands are quoted, not run; no GraphQL node is documented for the Gateway; whether disabling stops billing immediately is not stated. Relay sample libraries listed in the old file (`chris-wood/ohttp-go`, `martinthomson/ohttp`, `chris-wood/ohttp-js`, the Objective-C demo) are gone from the live page and were dropped, not checked for a successor beyond `ohttp.info` and `thibmeu/ohttp-ts`.
+4. `artifacts.md`: `api/rest-api`, `api/workers-binding`, `api/errors`, `guides/event-subscriptions` and `observability/metrics` were not re-read; `wrangler artifacts …` still appears on live pages next to `cf artifacts …` and was kept. Start date of the repository charge unknown.
+5. Changelog-only claims added today, on no live docs page: Chrome 159, Quick Actions validation, Schema analytics (beta), prompt-injection model update, Clairic latency, first-generation Clef "4 images", Stream "20–30% faster" and the `409 Conflict` on a second generated caption, Basin SQL and K2 latency, the self-serve Recovery center being "temporarily disabled".
+6. Live docs disagree with each other (both recorded): `fundamentals/organizations` (implicit Super Administrator access) vs the roles page; `security-center/infrastructure` (only Super Admin starts scans) vs the roles-and-permissions page; `agents/models/ai-sdk` does not list `clef-2` and still says 4 images.
+7. `ai/models/@cf/…` pages 307 to HTML and were not read as markdown (the `workers-ai/models/…` pages were used). `scripts/changelog-check` returned only older posts or nothing for `workers-ai`, `ai-gateway`, `browser-run`, `security-center`, `web-analytics`, `api-shield`; agents used the per-product RSS feeds — **the script may be missing posts; not investigated.**
+8. Agents re-verified only the lines they touched. Not re-read: the rest of `browser-run.md`, `cf.md`, `think.md`, `fundamentals.md`, Security Center Intel/Brand Protection, the older Clef model pages. `workers-ai.md` gained a paragraph but `wc -l` stayed 207 — not explained.
+11. Tooling: `scripts/refresh --close` cannot forward `--force` to the page-baseline step, so a real rename forces a manual finish (done today). Not fixed.
+9. `_curation-guide.md`: today's row records lengths; the per-file "why it stands" rows above it were not rewritten.
+10. Carried over unchanged from 2026-12-09: items 2, 3, 4, 5, 6, 7, 10; item 9 except BYOIP (see 1); item 11 except the entries curated today (still open: Security Center Terraform is done, RUM done, API Shield done, Basin SQL done, WAF done, shallow fork done — **only Gateway device targeting remains**, see 2); item 12 except the Think default model (closed: no default exists) and the `cf.md` beta-era lines (closed); item 13.
+
+---
+
 ## 2026-12-09
 
 **Refresh pass on the 2026-12-07 weekly check: 24 product files in the first sweep and 10 in a second one, by five Sonnet agents on disjoint sets (~1.23 M tokens); the main session coordinated, spot-checked and ran the gates. Copies were in sync before starting (`diff -rq -x .git` clean).**

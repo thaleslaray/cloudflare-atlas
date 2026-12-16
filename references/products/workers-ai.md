@@ -64,7 +64,7 @@ await env.AI.run('@cf/zai-org/glm-5.3', { messages: [...] }, { gateway: { id: 'd
   silently ignore it, and the request queues normally.
 
 ## Model catalog
-76 `@cf/` model pages in `workers-ai/llms.txt` (re-counted 2026-12-09, unchanged since 11-23; was 75 on 11-17, 73 before the 11-12 additions; the deprecated IDs below still have pages), each addressed by a `@cf/...` ID; they share the
+78 `@cf/` model pages in `workers-ai/llms.txt` (re-counted 2026-12-15 as the `- [@cf/` entries of that file: 78, +`clef-2` and `deepseek-v4.1-flash-1214`; was 76 on 12-09, 75 on 11-17, 73 before the 11-12 additions; the deprecated IDs below still have pages), each addressed by a `@cf/...` ID; they share the
 unified `ai/models/` catalog with 251 third-party models (327 pages in all, 2026-12-09) — vendor index in `products/ai.md`. Full
 catalog (capabilities, schemas, pricing) lives as JSON under
 `raw/github-repos/cloudflare-docs/src/content/workers-ai-models/` — one file per model — and at
@@ -74,7 +74,7 @@ catalog (capabilities, schemas, pricing) lives as JSON under
 `@cf/zai-org/glm-5.2` (agentic-coding text gen, 262K-token context; **deprecated 2026-11-20 → `glm-5.3`**)
 `@cf/moondream/moondream3.1-9B-A2B` (vision language / image-to-text),
 `@cf/deepseek-ai/deepseek-v4.1-flash-1017` (multimodal MoE, function calling + reasoning, 1,048,576-token context,
-`$0.30`/M input, `$1.20`/M output; paid plan or credits) and `@cf/daily-co/phonellm-mini-alpha-2` (voice-agent text
+`$0.30`/M input, `$1.20`/M output; paid plan or credits; **on 2026-12-28 Workers AI aliases it to `1214`** — requests keep working, served by `1214`), `@cf/deepseek-ai/deepseek-v4.1-flash-1214` (**new 2026-12-14**; same 552B MoE, vision, function calling incl. parallel tool calls, reasoning `none`/`low`/`high` (default)/`max`, 1,048,576 tokens, ZDR; same pricing as 1017 incl. `$0.006`/M cached input; paid plan or credits, 20/50 req/min; changelog: higher coding-agent/computer-use/math scores than 1017) and `@cf/daily-co/phonellm-mini-alpha-2` (voice-agent text
 gen, 262,140 tokens, function calling, `$0.06`/M input, `$0.24`/M output).
 
 **New 2026-11-12.** `@cf/google/embeddinggemma-2` — multimodal embeddings (text incl. code, images, video, audio → one
@@ -87,7 +87,7 @@ video ≈140/sampled frame (1 fps), audio ≈25/s. `@cf/thinkingmachines/inkling
 in, text out, reasoning (`reasoning_effort` `none`…`max`, default `high`), function calling, **1,048,576**-token context,
 `$0.30`/M input · `$1.00`/M output · `$0.10`/M cached input; Workers Paid or prepaid AI Gateway credits (so 20/50 req/min below).
 
-**Clef — decision models, not chat (2026-10-01; omni 2026-10-09).** `@cf/cloudflare/clef` (27B, 65,536-token
+**Clef — decision models, not chat (2026-10-01; omni 2026-10-09; Clef 2 2026-12-11).** `@cf/cloudflare/clef` (27B, 65,536-token
 context, `$0.24`/M input tokens), `clef-flash` (9B, **24,576** tokens since the 2026-10-09 cut to `$0.038`/M — cheaper
 than Jev) and `clef-omni` (30B MoE, 3B active; 64,000 tokens; `$0.15`/M). All read state as text, JSON, images or
 video; **clef-omni adds audio** (WAV/MP3; video MP4/WebM with its soundtrack) as base64 data URLs in `images`/`audio`/
@@ -96,15 +96,15 @@ video; **clef-omni adds audio** (WAV/MP3; video MP4/WebM with its soundtrack) as
 one of your `criteria`), `score` (ordered rubric). Same System One API as `typesafe/jev`: switch by changing endpoint +
 model. Input: `{ model: "clef", state, questions }`. Use for routing/triage/policy scoring on the hot path, then hand
 off to an LLM. Verify prices on the model pages. Open weights on Hugging Face.
+**`@cf/cloudflare/clef-2`** (new 2026-12-11; 65,536 tokens, `$0.24`/M input, no output charge, ZDR): most accurate Clef; reads text/JSON and **up to 32 images** (first-gen Clef: 4 — changelog), no audio/video (use `clef-omni`). Migrate by changing the ID and `model: "clef-2"`; question types, 64-question limit and response format unchanged. `clef`, `clef-flash`, `clef-omni` pages are still live, not marked deprecated. `images`: max 32, 16 MiB total, no remote URLs; ≤12 images for one answer per image (changelog-only). → `workers-ai/concepts/decision-models/`.
 
-**Clairic — extraction, not decision (preview, 2026-10-19).** `@cf/cloudflare/clairic` (65,536 tokens, vision, promo `$0.10`/M
-input until 2026-12-01, then `$0.24`) takes `{ model: "clairic", state, fields }` and returns a typed value per named field (`text`, `date`, `number`,
+**Clairic — extraction, not decision (preview, 2026-10-19).** `@cf/cloudflare/clairic` (65,536 tokens, vision, `$0.24`/M input; the `$0.10` launch promo ended 2026-12-01) takes `{ model: "clairic", state, fields }` and returns a typed value per named field (`text`, `date`, `number`,
 `list`, `estimate`…): extract, compute, estimate or forecast. `null` = input insufficient; text answers carry source-span
-offsets, estimates a p10–p90 interval. Types constrain form, not correctness. **`@cf/cloudflare/clairic-flash`** (new; "early research preview", same
-65,536 tokens, vision, ZDR, `$0.10`/M input, no promo noted; `{ model: "clairic-flash", … }`; pages don't state how it differs from `clairic`). → `workers-ai/concepts/extraction-models/`.
+offsets, estimates a p10–p90 interval. Types constrain form, not correctness. **`@cf/cloudflare/clairic-flash`** ("early research preview", same
+65,536 tokens, vision, ZDR, `$0.10`/M input, unchanged; `{ model: "clairic-flash", … }`; pages don't state how it differs from `clairic`). Since 2026-12-09 both accept up to 32 images/PDF pages per request (was 4; 4 MiB each, 16 MiB body) and are faster (median latency down 22–66%, changelog-only; accuracy unchanged). → `workers-ai/concepts/extraction-models/`.
 
 **Deprecated 2026-11-20 (changelog 2026-11-05; moved from 2026-11-15).** The changelog says these `@cf/` IDs stop responding with HTTP `410 Gone`,
-error `5028` ("model was deprecated on `${date}`", errors page). As of 2026-12-09 the model pages are still published and listed in `workers-ai/llms.txt` (spot-checked `glm-5.2`, `kimi-k2.6`, `melotts`, `embeddinggemma-300m`, `llama-3.2-3b-instruct`), each marked "Deprecated 11/20/2026"; not call-tested, so treat `410` as documented, not observed. Suggested LLM replacements are generic, not per model (none for `llama-3.2-1b/3b-instruct`) — frontier: `deepseek-ai/deepseek-v4.1-flash-1017`, `zai-org/glm-5.3`;
+error `5028` ("model was deprecated on `${date}`", errors page). As of 2026-12-09 the model pages are still published and listed in `workers-ai/llms.txt` (spot-checked `glm-5.2`, `kimi-k2.6`, `melotts`, `embeddinggemma-300m`, `llama-3.2-3b-instruct`), each marked "Deprecated 11/20/2026"; not call-tested, so treat `410` as documented, not observed. Suggested LLM replacements are generic, not per model (none for `llama-3.2-1b/3b-instruct`) — frontier: `deepseek-ai/deepseek-v4.1-flash-1017` (the 12-14 release `deepseek-v4.1-flash-1214` now exists too), `zai-org/glm-5.3`;
 smaller: `google/gemma-4-26b-a4b-it`, `qwen/qwen3.8-27b`. **LLMs:** `deepseek-ai/{deepseek-r1-distill-qwen-32b,deepseek-v4-pro-0813,deepseek-v4-flash-0731}`,
 `nvidia/nemotron-3-120b-a12b`, `qwen/{qwq-32b,qwen3-30b-a3b-fp8}`, `moonshotai/{kimi-k2.6,kimi-k2.7-code}`, `zai-org/{glm-5.2,glm-5.3-flash}`,
 `meta-llama/llama-2-7b-chat-hf-lora`, `google/{gemma-2b-it-lora,gemma-7b-it-lora}`, `meta/{llama-3.1-8b-instruct-fp8,llama-3.2-1b-instruct,llama-3.2-3b-instruct}`.
@@ -186,8 +186,8 @@ const [out] = await env.AI.toMarkdown([
   Llama-3.1-8b ≈ 25.6K neurons / M input tokens; embeddings cents-per-M-tokens; images per tile+step.
 - **Some models require a paid billing method** — `@cf/moonshotai/kimi-k2.6`,
   `@cf/moonshotai/kimi-k2.7-code`, `@cf/zai-org/glm-5.2`, `@cf/zai-org/glm-5.3`, `@cf/zai-org/glm-5.3-flash`,
-  `@cf/deepseek-ai/deepseek-v4-flash-0731`, `@cf/deepseek-ai/deepseek-v4.1-flash-1017`, `@cf/deepseek-ai/deepseek-v4-pro-0813`,
-  `@cf/thinkingmachines/inkling-2-small` (all but `glm-5.3`, `deepseek-v4.1-flash-1017` and `inkling-2-small` are deprecated 2026-11-20, see Model catalog). Reachable with the Workers Paid plan **or** prepaid
+  `@cf/deepseek-ai/deepseek-v4-flash-0731`, `@cf/deepseek-ai/deepseek-v4.1-flash-1017`, `@cf/deepseek-ai/deepseek-v4.1-flash-1214`, `@cf/deepseek-ai/deepseek-v4-pro-0813`,
+  `@cf/thinkingmachines/inkling-2-small` (all but `glm-5.3`, `deepseek-v4.1-flash-1017`, `deepseek-v4.1-flash-1214` and `inkling-2-small` are deprecated 2026-11-20, see Model catalog). Reachable with the Workers Paid plan **or** prepaid
   AI Gateway credits; on Free they fail with `5035` · 403. `.../platform/pricing/`.
 
 **Rate limits** (per task type, default; some per-model overrides — verify on the limits page):

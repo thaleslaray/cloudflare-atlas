@@ -27,6 +27,10 @@ Three nested concepts decide where a setting lives:
 - **Organization** (GA 2026-10-07; Enterprise + MSSP/Distributor only) — optional top-level container over
   many accounts. `Organization Super Administrators` get implicit access to every account in it, no per-account
   membership. Enterprise = single tier; MSSP/Distributor = nested sub-organizations. Type is fixed at creation.
+  **Organization user roles** (changelog 2026-12-11, `fundamentals/manage-members/roles/`): Organization permissions are now explicit, additive role assignments with explicit scopes (effective permissions = union) instead of implicit Super Administrator.
+  Organization-scoped roles: `Organization Super Administrator`, `Organization Administrator`, `Organization Administrator Read Only`, `Organization Audit Logs`, `Organization Resource Sharing` (they do not grant access inside child accounts); account-scoped roles can be assigned at Organization scope to target all or some accounts.
+  Existing Organization Super Administrators were backfilled with both the Organization and account `Super Administrator` roles; `POST /organizations/{organization_id}/members` without a `policies` object gets those two roles to match legacy behavior.
+  Caveat: the live `fundamentals/organizations/` page still says Super Administrators have implicit access to all accounts — the changelog post is newer; treat the roles page as authoritative.
 
 Rule of thumb: building on the dev platform → you mostly work at the **account** level (account ID + token).
 Configuring a website's edge behavior → **zone** level (zone ID).
@@ -99,10 +103,12 @@ agents/crawlers to consume pages with far fewer tokens.
 - **Availability:** Pro / Business / Enterprise (+ SSL for SaaS) at no cost. Cap: **6 MiB of decompressed HTML**.
 - Need conversion from outside a CF zone? Use Workers AI `AI.toMarkdown()` or Browser Run `/markdown` (`browser-run/quick-actions/markdown-endpoint/`).
 
-## Account recovery (lost 2FA) — `fundamentals/user-profiles/account-recovery/` (2026-12-03 changelog; page updated 2026-12-04)
-First try another configured 2FA method or a backup code. If neither works, recover the **user profile** without Support; both methods need access to the **sign-in email** (otherwise `dash.cloudflare.com/login-help`).
+## Account recovery (lost 2FA) — `fundamentals/user-profiles/account-recovery/` (changelogs 2026-12-03 and 2026-12-10)
+First try another configured 2FA method or a backup code. If neither works, recover the **user profile** without Support via three methods; the email-based ones need access to the **sign-in email** (otherwise `dash.cloudflare.com/login-help`).
 - **Device-cookie verification** — on a device/browser you used before: login → 2FA page → **Try recovery** → **Begin recovery** → email code → **Verify device**. **Device verified** → instructions emailed within **3–5 days**, cannot be expedited; on failure try another known device or **Request manual verification**.
-- **Email + billing verification** — **Recovery center** → *I have lost access to my 2FA device* → email code → enter the most recent **successful** payment: exact amount in billing currency, charge date **in UTC**, card last four + expiry or PayPal payer email. Needs a successful card/PayPal payment on your **personal** account (billing of other accounts you joined doesn't count; a saved method with no successful payment is insufficient). No new charge is made.
+- **Email + billing verification** — **Recovery center** → *I have lost access to my 2FA device* → email code → **Billing details** → enter the most recent **successful** payment: exact amount in billing currency, charge date **in UTC**, card last four + expiry or PayPal payer email. Needs a successful card/PayPal payment on your **personal** account (billing of other accounts you joined doesn't count; a saved method with no successful payment is insufficient). No new charge is made.
+- **Domain verification** (new 2026-12-10; always needs the email code first — control of a domain alone never starts recovery): needs ≥1 active zone in your personal account or an account where you are Super Administrator; **not available to members of an Enterprise account**. Publish the single-use token as a file `/cf-2fa-verify.txt` containing only the token, or `<meta name="cf-2fa-verify" content="YOUR_TOKEN">` in the homepage `<head>`; Cloudflare checks the domain and its `www` subdomain over HTTPS or HTTP; **36 hours** to publish and verify. The changelog says Cloudflare picks up to five active zones at random (changelog-only).
+- **Changelog-only warning (2026-12-10):** the post says the self-serve Recovery center, including domain verification, is *temporarily disabled*; the live account-recovery page does not repeat this — check before promising it to a user.
 - After verification the old 2FA methods are removed after a wait — **default 24 hours** (docs; changelog says 24-hour cooling-off) — and stay active until then; the email carries a **cancellation link** (no sign-in needed) if you didn't ask for it. Wait for the completion email. Afterwards regenerate backup codes. It doesn't reset the password or sign-in email.
 
 ## Gotchas

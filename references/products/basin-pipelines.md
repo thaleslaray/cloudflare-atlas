@@ -91,7 +91,7 @@ Limits (`https://developers.cloudflare.com/basin-pipelines/platform/limits/`):
 | Max payload per ingestion request | 5 MB |
 | Max ingest rate | **1 GB/s per stream** (raised 2026-10-01) |
 
-Higher limits via the Limit Increase Request Form linked on the limits page.
+Higher limits: the limits page's **Request a limit increase** flow (dashboard → **Request increase**, pick product and limit, or **Other**).
 
 ## Going deeper
 - Live docs: `https://developers.cloudflare.com/basin-pipelines/` (fetch as Markdown).

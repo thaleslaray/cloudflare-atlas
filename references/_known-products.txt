@@ -65,7 +65,7 @@ network-interconnect
 network-quality
 notifications
 observability
-ohttp-relay
+ohttp
 pages
 privacy-pass
 privacy-proxy

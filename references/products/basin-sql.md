@@ -26,6 +26,8 @@
 - You require persistent compute, materialized views with incremental refresh, or UDFs beyond the built-in function set.
 - Latency target is sub-second interactive dashboarding on large scans (it is an analytics engine, not a caching layer).
 
+**Latency** (changelog-only, 2026-12-07 "Basin SQL query latency reduced by up to 65%"; no Basin SQL docs page states the numbers): across all successful queries p50 2.16 s → 950 ms (56%), p95 10.5 s → 3.63 s (65%), p99 17.6 s → 8.36 s (52%), average 3.78 s → 1.55 s (59%). Causes: read queries and `DESCRIBE` request only the snapshots a branch or tag points to (long snapshot histories gain most); table metadata is cached near the query but **validated against the catalog on every query** (no stale results; each query is still authorized with your API token; only metadata is cached, data is read from R2); gzip-compressed catalog metadata responses. Automatic, no config.
+
 ## Key API / access patterns
 
 ### Authentication

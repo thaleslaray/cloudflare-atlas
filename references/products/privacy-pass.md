@@ -26,7 +26,7 @@
 - **Rate limiting / metering without identity** — still IETF drafts (Batched Tokens, ARC, Reverse
   Flow). **Not production**; do not design a shipping product on it.
 - **Not** for: ordinary authn/authz (→ Access / Zero Trust), hiding the client IP from your backend
-  (→ **ohttp-relay**, OHTTP), a privacy forward proxy (→ **privacy-proxy**), or plain bot
+  (→ **ohttp**, OHTTP), a privacy forward proxy (→ **privacy-proxy**), or plain bot
   mitigation you just want to *work* (→ **turnstile**, which already benefits from it for free).
 
 ## The four roles
@@ -157,6 +157,6 @@ Reference services: `cloudflare/privacypass-issuer` (Workers, key rotation) and
   privacy-pass-protocol, concepts/deployment-models, production-deployment-testing, references).
 - Specs: **RFC 9576** (Architecture) · **RFC 9577** (HTTP Authentication Scheme) · **RFC 9578**
   (Issuance Protocols). Drafts (non-production): Batched Tokens, ARC, Privacy Pass Reverse Flow.
-- Related here: **turnstile** (easiest on-ramp), **privacy-proxy** (MASQUE), **ohttp-relay**
+- Related here: **turnstile** (easiest on-ramp), **privacy-proxy** (MASQUE), **ohttp**
   (OHTTP, formerly Privacy Gateway), **cloudflare-challenges**. Background: blogs "Eliminating CAPTCHAs on iPhones and Macs" /
   the Privacy Pass standard post; Apple WWDC22 → the live blog (blog.cloudflare.com), search "Privacy Pass".

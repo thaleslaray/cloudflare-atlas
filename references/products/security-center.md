@@ -59,16 +59,30 @@ Cloudforce One Public Feed 34); provider/subscriber model, contact your account 
 
 ## Access & roles
 - No `wrangler.jsonc` binding — Security Center is dashboard + REST API only.
-- **Administrator Read Only** role **cannot** access Security Center at all.
+- Security Insights roles (`security/security-insights/roles-and-permissions/`): Security Center Admin, Administrator and Super Administrator
+  can view/archive insights, start on-demand scans and turn automatic scans on/off; Security Center Read and **Administrator Read Only** can only
+  view insights; DNS, Firewall, Page Shield and SSL/TLS roles can start on-demand scans (scoped to their product's insights). API token
+  permissions: `Account Security Center Insights` / `Zone Security Center Insights` Read or Edit; scan on/off is account-level (zone token cannot).
+  (The earlier claim "Administrator Read Only cannot access Security Center at all" is no longer on any live page.)
 - Investigate's advanced intel (IP/domain search, passive DNS) needs Super Admin, Administrator,
   Brand Protection, or Cloudforce One Admin role; basic URL scanning is open to all users.
-- Starting/stopping scans and managing issues requires **Super Admin** with edit permissions.
+- The Infrastructure page still says only **Super Admin** with edit permissions can start scans, turn scans off, or manage issues
+  (the Security Insights roles page above is broader — check both).
 - Brand Protection: Super Admin, Admin, Brand Protection (custom role), or Cloudforce One.
 
 ## Gotchas
 - **Account-level, not zone-level** — covers all zones on the account; not configured per-zone.
-- **Manual scans gated:** only accounts with ≥1 Business/Enterprise zone (or Teams Standard/
-  Enterprise) can trigger a manual scan. Automatic scans run on all plans.
+- **On-demand scans are on all plans** (the old "manual scans need a Business/Enterprise zone or Teams Standard/Enterprise" gate is gone
+  from the live docs). Quota: **5 on-demand scans per account per rolling 24 h**, shared by account-wide and zone-scoped scans.
+  Automatic scans for Free accounts may be paused after inactivity.
+- **Scans on/off** is one account-wide setting (default on; turning on resumes automatic scans, does not start one): dashboard,
+  `PUT /accounts/<id>/security-center/state` with required `scans_enabled`, `cf security-insights state update --scans-enabled`, or Terraform
+  `cloudflare_security_insights_configuration` (`scans_enabled`; removing the resource or `terraform destroy` does **not** turn scans off —
+  apply `false` first). Terraform support for both this and `cloudflare_security_txt`: changelog 2026-12-09.
+- **security.txt** (`security-center/infrastructure/security-file/`) is **per zone**, served at `/.well-known/security.txt` when on; manage via
+  dashboard, `cf security-txt`, API (`/zones/<id>/security-center/securitytxt`, `PUT` replaces — omitted optional fields are cleared),
+  or Terraform `cloudflare_security_txt` (`zone_id`, `enabled`, `contact`, `expires`; import by zone ID). Needs `Zone Settings Write`;
+  `contact` and `expires` required; body ≤ 2,048 bytes.
 - **Quota is shared & sneaky:** Investigate, Brand Protection, and other products (e.g. client-side
   security) all consume the **same monthly Intel API quota** — 100 calls/month on Free–Business.
 - **Several pieces are beta or gated:** Brand Protection & Security Reports are beta; Cloudforce One
@@ -95,6 +109,6 @@ history · Self-serve 5,000 public + 500 unlisted/mo, 30-day history · Enterpri
 ## Going deeper
 - No official `cloudflare` skill ref exists for this product — this file is the primary reference.
 - Full Intel API schemas: `developers.cloudflare.com/api/intel/` (and `brand_protection`,
-  `cloudforce_one`). Security Insights internals: `developers.cloudflare.com/security/security-insights/`.
+  `cloudforce_one`). Security Insights internals: `developers.cloudflare.com/security/security-insights/` (how-it-works is now `security/security-insights/how-it-works/`; the old `security-center/get-started` 301s there).
 - Enforcement lives elsewhere: see `waf.md`, `bots.md`, `cloudflare-one` (Gateway/Access) — Security
   Center finds the problem, those products fix it.

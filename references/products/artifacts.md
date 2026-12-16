@@ -2,8 +2,8 @@
 
 > Store, version, and share filesystem artifacts (repos, build outputs, ML checkpoints) behind a
 > **Git-compatible** interface, addressable from Workers, a REST API, and standard Git clients.
-> ⚠️ **Open beta since 2026-10-01** (was closed beta; no access request needed) — Workers **Paid** plan
-> only; **billing starts 2026-10-14**.
+> **Generally available since 2026-12-10, on all plans** — including Workers **Free** (1,000 operations
+> per day, 100 MB total). A per-repository charge is announced but has not started.
 
 ## Contents
 - When to use (and when not)
@@ -66,6 +66,15 @@ Run `npx wrangler types`; `worker-configuration.d.ts` is the source of truth for
   `GET /repos/:name/tokens`, `POST /namespaces/:ns/tokens`, `DELETE /namespaces/:ns/tokens/:id`.
 - **Wrangler CLI** (since 2026-05-18): `wrangler artifacts namespaces list|get`,
   `wrangler artifacts repos create|list|get|delete`, `wrangler artifacts repos issue-token`.
+- **Cloudflare CLI** — `cf artifacts namespaces create|delete|get|list`, `cf artifacts namespaces repos
+  create|delete|get|list|fork|import`, content reads (`repos files get`, `repos logs get`, `repos trees
+  get`, …), `cf artifacts namespaces tokens create|revoke`. Remote only (`--local` is not supported).
+  With `repos fork` the positional name is the **source**; pass the new name in `--body '{"name":"…"}'`.
+- **Local development** — the `artifacts` binding uses a **local simulator by default** when a Worker
+  runs locally (`cf dev`, `wrangler dev`, Vite plugin, Workers Vitest); set `remote = true` to hit
+  deployed repos. Needs Git 2.32 or later on `PATH` and Wrangler 4.163.0 or later (or Cloudflare Vite
+  plugin 2.0, or `@cloudflare/vitest-plugin` 1.8.3). Vite plugin 1.x keeps the earlier remote default.
+  No local REST API, CLI, dashboard, SSH endpoint or Git LFS (`artifacts/guides/local-development/`).
 - **Git over HTTPS** — use the returned `remote` + a repo token; prefer header auth:
   ```bash
   git -c http.extraHeader="Authorization: Bearer $ARTIFACTS_TOKEN" clone "$ARTIFACTS_REMOTE"
@@ -73,6 +82,15 @@ Run `npx wrangler types`; `worker-configuration.d.ts` is the source of truth for
 - **ArtifactFS** — mount-style access for large repos where startup beats a full clone.
 - **Workers Builds** (2026-10-01) — *Create application → Continue with Artifacts*: production-branch pushes
   deploy the Worker, other branches create/update Worker Previews (`workers/ci-cd/builds/git-integration/artifacts-integration/`).
+- **Shallow fork** (2026-12-08) — `POST …/repos/:name/shallow-fork` with `{ "source": { "namespace",
+  "name" }, "commit", "message"? }` copies **the files of one commit** into an **empty** target repo you
+  created first: one new commit, no history, no other branches or tags, no deleted files. Use it for
+  templates (fork a recorded commit hash, not a branch); plain fork when the copy needs history
+  (`default_branch_only` limits it to the default branch). Source and target must share account and
+  jurisdiction; namespaces may differ. Safe to retry: `201 Created` = made now, `200 OK` = an identical
+  request already finished (same `head`), `503` + `Retry-After` = another write in progress, `409
+  Conflict` = target has different content, `404` = source, commit or target missing
+  (`artifacts/guides/fork-from-templates/`).
 - **Dashboard** — view/create namespaces, view/create/fork/search repos, browse files + copy the Git
   remote, and provision repo tokens (read/write) under **Storage & databases → Artifacts**.
 
@@ -90,23 +108,37 @@ Run `npx wrangler types`; `worker-configuration.d.ts` is the source of truth for
 - `import()` exists on **both** the binding (`env.ARTIFACTS.import({source:{url,branch?,depth?},
   target:{name,opts?}})`) and REST (`POST /repos/:name/import`). Imported/forked repos come back with
   `status` `importing`/`forking` before `ready` — `get()` throws while a repo is not ready.
+- **Each repo handles forks one after another** (fork and shallow fork). Many simultaneous forks of
+  one template wait on each other and can time out: keep several identical copies (`storefront-1` …)
+  and round-robin. Copy time grows with the number of files more than with size (tens of thousands of
+  files can take over a minute — run it from a background job); the push size limit does not apply.
 
 ## Pricing & limits
-> ⚠️ Open beta — billing begins **2026-10-14**; pricing volatile. Verify on the live page (`developers.cloudflare.com/artifacts/platform/pricing/`) before quoting.
+> ⚠️ Verify on the live page (`developers.cloudflare.com/artifacts/platform/pricing/`) before quoting.
 
-**Billing (Workers Paid only; Free tier = Unavailable), as of 2026-06:**
-- **Operations** (create/push/pull/clone…): first **10,000/mo** included, then **$0.15 / 1,000 ops**.
-- **Storage**: first **1 GB-mo** included, then **$0.50 / GB-mo** (GB-mo = avg peak storage/day over 30
-  days; same metric as Durable Objects SQLite storage). Replicas add no charge; repos persist until deleted.
+| Unit | Workers Free | Workers Paid |
+|---|---|---|
+| Operations | 1,000 per day | First 10,000 per month + $0.15 per additional 1,000 operations |
+| Storage (GB-mo) | 100 MB total (up to 32 MB per repo) | First 1 GB per month + $0.50 per additional GB-mo |
+| Repositories (**coming soon**, not charged yet) | Up to 1,000 repositories | First 100,000 per month + $0.01 per additional repository |
 
-**Key limits:** storage/repo **10 GB** · storage/account **1 TB** (raisable) · repos **unlimited** ·
-namespaces **unlimited** · control-plane rate **2,000 req / 10 s per namespace** · Git rate **2,000 req /
-10 s per artifact** · names start with a letter/digit, then letters/digits/`.`/`_`/`-`.
+- **What counts as an operation:** pulls (incl. clones and fetches), pushes, creates, forks and deletes
+  = 1 each. Reads of repo content (files, trees, commits, logs) bill at **100:1**; token operations
+  (create/revoke a repo token) at **5:1**. Metrics show actual usage, not the billed ratio.
+- **GB-mo** = average of peak storage per day over a 30-day period (same metric as Durable Objects SQL
+  storage), across all repositories. Replicas add no charge; repos persist until deleted.
+
+**Key limits** (Free / Paid where they differ): storage per repo **32 MB** / **1 GB** (repos created
+before 2026-09-29 keep 10 GB) · storage per account **100 MB** / **1 TB** (can be raised on request) ·
+repositories **1,000** / unlimited · namespaces unlimited, name 2–63 characters · control-plane rate
+2,000 requests per 10 seconds per namespace · Git rate 2,000 requests per 10 seconds per artifact ·
+push **64 MiB**, **50,000 objects**, 1 MiB of ref updates · file **32 MiB** · **100,000** entries per
+folder · names start with a letter or digit, then letters/digits/`.`/`_`/`-`.
 
 ## Going deeper
 - Covered by the official `cloudflare` skill (`references/artifacts/`) — use it for the full
   Workers binding surface, REST routes, token ops, and Git protocol details.
-- Live docs (authoritative during beta): `developers.cloudflare.com/artifacts/` · Git protocol &
+- Live docs: `developers.cloudflare.com/artifacts/` · Git protocol &
   ArtifactFS under `/artifacts/api/`.
 - Account-scoped REST endpoints → `references/api/artifacts.md` (17 ops, read-heavy: the spec omits
   the namespace `POST`, so the jurisdiction call above is doc-sourced only — see the note there).

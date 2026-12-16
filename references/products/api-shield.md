@@ -42,6 +42,10 @@ There is **no `wrangler.jsonc` binding**. API Shield is zone-level config:
 - **Schema Learning** — runs **weekly** on prior-7-day `2xx` traffic (fields need 1,000 qualifying reqs,
   boundaries 10,000). Since 2026-10-12: **Ad-hoc learn schema** (Web Assets → Operations → More options)
   runs on demand, **zone-wide**, from observed traffic only (generates none); thresholds still apply.
+  **Schema analytics (beta, changelog-only, 2026-12-07 — not on the `schema-learning/` or `analyze-profile-detections/` pages):** in **Web Assets** > **Operations**,
+  open a saved operation's details to see daily violation percentages, observed violations grouped by request field and constraint next to the current learned
+  schema, and sampled request examples filterable by field/constraint. Read-only; counts/examples are estimates from sampled data and cover only
+  violations of the automatically learned schema — use it before enforcing schema validation.
 - **JWT Validation** — register a token config (location + JWKS from your IdP); enforce in WAF via
   `is_jwt_valid(http.request.jwt.claims["{config_id}"][0])`; rate-limit on a claim with
   `lookup_json_string(...,"sub")`.

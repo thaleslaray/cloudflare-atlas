@@ -20,8 +20,8 @@
 - You want managed compaction and snapshot expiration instead of custom orchestration.
 
 **Do not use when:**
-- The bucket is in a non-default jurisdiction — "Basin Catalog does not currently support R2 buckets
-  in a non-default jurisdiction".
+- The bucket is in a jurisdiction other than the default or FedRAMP Moderate — live docs: the default jurisdiction
+  and, **in beta** (awaiting FedRAMP Moderate certification), FedRAMP Moderate are supported. (The old "does not currently support non-default jurisdictions" wording is gone.)
 - You need a query engine — the catalog stores metadata only; bring compute (or use `products/basin-sql.md`).
 
 ## Key API / access patterns
@@ -40,6 +40,7 @@
     read-only too if you need true read-only.
 - **Engines:** config examples for Spark (Python/Scala), Snowflake, PyIceberg, DuckDB, Trino, StarRocks
   at `https://developers.cloudflare.com/basin-catalog/config-examples/`.
+- **Data location** (`basin-catalog/platform/data-location/`, new): metadata and data live in the catalog's R2 bucket. For a **new** bucket: **Automatic** (default; closest region to where the create request originates), an optional **location hint** (best effort; regions per `r2/reference/data-location/#location-hints`), or a **jurisdiction**. An **existing** bucket keeps its location and jurisdiction. A jurisdiction is chosen at creation and cannot be changed; **FedRAMP Moderate** (shown as **FedRAMP**) is the only one selectable, beta, Enterprise access via account team/Support; the dashboard may ask for a **Catalog credential** — an API token scoped to the bucket with **R2 Storage Bucket Item Write** and **Basin Catalog Write**.
 - **R2 Local Uploads:** writes land at a nearby location and copy asynchronously to the bucket; data is
   queryable immediately and strongly consistent — cuts write latency for Iceberg clients far from
   the bucket's region.
