@@ -113,9 +113,12 @@ PUT    /accounts/{account_id}/warp_connector/{node_id}/failover   # manual promo
 A node is reachable only by its own Mesh IP **until you add a route**.
 - **CIDR routes** expose the subnet behind the node — for hosts that cannot run the client.
   Requires persistent IP forwarding on the node.
-- **Hostname routes** replace Tunnel's *virtual networks*. A hostname is globally unique, so
-  **overlapping hostnames are not supported** — one hostname routes to exactly one node or tunnel.
-  Under 255 characters; several wildcard forms unsupported. Requires MASQUE.
+- **Hostname routes** (private or public hostname; public egresses via the node's IP) replace *virtual networks*. A hostname is globally unique:
+  **each hostname has only one route**, to one node or tunnel. Requires MASQUE, node client `2026.6.822.0`+, Gateway proxy, and `100.96.0.0/12` +
+  `100.64.0.0/12` through Cloudflare in Split Tunnels on node and clients. Max 255 characters; only a single full-label `*`.
+- **Match type** (`match_type`; `mesh/features/routes/#hostname-routes`): `suffix` (**Hostname and subdomains**, default; covers every subdomain) or `exact`
+  (**Only this hostname**; standard form, no `*`). Routes on *different* hostnames may cover the same name: exact wins, then the longest suffix.
+  Test with **Routes → Test a route** (account-level role).
 - The node must be able to resolve the hostname. Unlike Tunnel, **no dedicated DNS server is
   required** — an `/etc/hosts` entry on the node is enough.
 
@@ -163,7 +166,7 @@ Kubernetes, CI/CD. Docs examples use `cloudflare/mesh:latest`.
 **Beta**, available to Cloudflare One accounts **including the Free plan**. No separate Mesh price
 published — it rides the Cloudflare One/Zero Trust subscription. Verify on the live pricing page
 before quoting: `developers.cloudflare.com/cloudflare-one/` plans. Mesh IP pool `100.96.0.0/12`;
-hostname routes under 255 chars, no overlaps.
+hostname routes ≤255 chars, one route per hostname (`suffix` or `exact`).
 
 ## Going deeper
 - Docs: `developers.cloudflare.com/mesh/` (canonical; mirrored under

@@ -14,19 +14,19 @@
 - `DELETE /accounts/{account_id}/email/routing/addresses/{destination_address_identifier}` — Delete destination address  · required: destination_address_identifier, account_id
 - `GET /accounts/{account_id}/email/routing/rules` — List account routing rules  · required: account_id
 - `POST /accounts/{account_id}/email/routing/rules/plan` — Plan account routing rule changes  · required: account_id  · body: owner_worker_tag:string
-- `GET /radar/email/routing/summary/arc` — Get email ARC validation summary  · required: 
-- `GET /radar/email/routing/summary/dkim` — Get email DKIM validation summary  · required: 
-- `GET /radar/email/routing/summary/dmarc` — Get email DMARC validation summary  · required: 
+- `GET /radar/email/routing/summary/arc` — Get email routing ARC validation summary  · required: 
+- `GET /radar/email/routing/summary/dkim` — Get email routing DKIM validation summary  · required: 
+- `GET /radar/email/routing/summary/dmarc` — Get email routing DMARC validation summary  · required: 
 - `GET /radar/email/routing/summary/encrypted` — Get email encryption status summary  · required: 
 - `GET /radar/email/routing/summary/ip_version` — Get email IP version summary  · required: 
-- `GET /radar/email/routing/summary/spf` — Get email SPF validation summary  · required: 
+- `GET /radar/email/routing/summary/spf` — Get email routing SPF validation summary  · required: 
 - `GET /radar/email/routing/summary/{dimension}` — Get email routing summary by dimension  · required: dimension
-- `GET /radar/email/routing/timeseries_groups/arc` — Get email ARC validation time series  · required: 
-- `GET /radar/email/routing/timeseries_groups/dkim` — Get email DKIM validation time series  · required: 
-- `GET /radar/email/routing/timeseries_groups/dmarc` — Get email DMARC validation time series  · required: 
+- `GET /radar/email/routing/timeseries_groups/arc` — Get email routing ARC validation time series  · required: 
+- `GET /radar/email/routing/timeseries_groups/dkim` — Get email routing DKIM validation time series  · required: 
+- `GET /radar/email/routing/timeseries_groups/dmarc` — Get email routing DMARC validation time series  · required: 
 - `GET /radar/email/routing/timeseries_groups/encrypted` — Get email encryption status time series  · required: 
 - `GET /radar/email/routing/timeseries_groups/ip_version` — Get email IP version time series  · required: 
-- `GET /radar/email/routing/timeseries_groups/spf` — Get email SPF validation time series  · required: 
+- `GET /radar/email/routing/timeseries_groups/spf` — Get email routing SPF validation time series  · required: 
 - `GET /radar/email/routing/timeseries_groups/{dimension}` — Get email routing time series grouped by dimension  · required: dimension
 - `GET /zones/{zone_id}/email/routing` — Get Email Routing settings  · required: zone_id
 - `PUT /zones/{zone_id}/email/routing` — Apply Email Routing settings  · required: zone_id  · body: (no required fields)

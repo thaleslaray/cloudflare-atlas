@@ -1,22 +1,23 @@
 # API reference — realtime
 
-> Exact REST endpoints for **realtime**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 74 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **realtime**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 86 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
 
 > ⚠️ Verify shapes/params against the live API docs before relying on them — specs drift.
 
-- `GET /accounts/{account_id}/calls/apps` — List apps  · required: account_id
-- `POST /accounts/{account_id}/calls/apps` — Create an SFU app  · required: account_id  · body: (no required fields)
-- `GET /accounts/{account_id}/calls/apps/{app_id}` — Retrieve SFU app details  · required: app_id, account_id
-- `PUT /accounts/{account_id}/calls/apps/{app_id}` — Update SFU app details  · required: app_id, account_id  · body: (no required fields)
-- `DELETE /accounts/{account_id}/calls/apps/{app_id}` — Delete an SFU app  · required: app_id, account_id
-- `GET /accounts/{account_id}/calls/turn_keys` — List TURN keys  · required: account_id
-- `POST /accounts/{account_id}/calls/turn_keys` — Create a TURN key  · required: account_id  · body: (no required fields)
-- `GET /accounts/{account_id}/calls/turn_keys/{key_id}` — Retrieve TURN key details  · required: key_id, account_id
-- `PUT /accounts/{account_id}/calls/turn_keys/{key_id}` — Update TURN key details  · required: key_id, account_id  · body: (no required fields)
-- `DELETE /accounts/{account_id}/calls/turn_keys/{key_id}` — Delete TURN key  · required: key_id, account_id
+- `GET /accounts/{account_id}/calls/apps` — List apps (deprecated endpoint)  · required: account_id
+- `POST /accounts/{account_id}/calls/apps` — Create an SFU app (deprecated endpoint)  · required: account_id  · body: (no required fields)
+- `GET /accounts/{account_id}/calls/apps/{app_id}` — Retrieve SFU app details (deprecated endpoint)  · required: app_id, account_id
+- `PUT /accounts/{account_id}/calls/apps/{app_id}` — Update SFU app details (deprecated endpoint)  · required: app_id, account_id  · body: (no required fields)
+- `DELETE /accounts/{account_id}/calls/apps/{app_id}` — Delete an SFU app (deprecated endpoint)  · required: app_id, account_id
+- `POST /accounts/{account_id}/calls/apps/{app_id}/secrets/rotate` — Rotate an SFU app secret (deprecated endpoint)  · required: account_id, app_id
+- `GET /accounts/{account_id}/calls/turn_keys` — List TURN keys (deprecated endpoint)  · required: account_id
+- `POST /accounts/{account_id}/calls/turn_keys` — Create a TURN key (deprecated endpoint)  · required: account_id  · body: (no required fields)
+- `GET /accounts/{account_id}/calls/turn_keys/{key_id}` — Retrieve TURN key details (deprecated endpoint)  · required: key_id, account_id
+- `PUT /accounts/{account_id}/calls/turn_keys/{key_id}` — Update TURN key details (deprecated endpoint)  · required: key_id, account_id  · body: (no required fields)
+- `DELETE /accounts/{account_id}/calls/turn_keys/{key_id}` — Delete TURN key (deprecated endpoint)  · required: key_id, account_id
 - `GET /accounts/{account_id}/realtime/kit/apps` — Fetch all apps  · required: 
 - `POST /accounts/{account_id}/realtime/kit/apps` — Create App  · required:   · body: name:string
 - `GET /accounts/{account_id}/realtime/kit/apps/{app_id}` — Fetch app details  · required: account_id, app_id
@@ -80,4 +81,15 @@
 - `PUT /accounts/{account_id}/realtime/kit/{app_id}/webhooks/{webhook_id}` — Replace a webhook  · required: account_id, app_id, webhook_id  · body: events:string[], name:string, url:string
 - `PATCH /accounts/{account_id}/realtime/kit/{app_id}/webhooks/{webhook_id}` — Edit a webhook  · required: account_id, app_id, webhook_id  · body: (no required fields)
 - `DELETE /accounts/{account_id}/realtime/kit/{app_id}/webhooks/{webhook_id}` — Delete a webhook  · required: account_id, app_id, webhook_id
+- `GET /accounts/{account_id}/realtime/sfu_apps` — List apps  · required: account_id
+- `POST /accounts/{account_id}/realtime/sfu_apps` — Create an SFU app  · required: account_id  · body: (no required fields)
+- `GET /accounts/{account_id}/realtime/sfu_apps/{app_id}` — Retrieve SFU app details  · required: app_id, account_id
+- `PUT /accounts/{account_id}/realtime/sfu_apps/{app_id}` — Update SFU app details  · required: app_id, account_id  · body: (no required fields)
+- `DELETE /accounts/{account_id}/realtime/sfu_apps/{app_id}` — Delete an SFU app  · required: app_id, account_id
+- `POST /accounts/{account_id}/realtime/sfu_apps/{app_id}/secrets/rotate` — Rotate an SFU app secret  · required: account_id, app_id
+- `GET /accounts/{account_id}/realtime/turn_keys` — List TURN keys  · required: account_id
+- `POST /accounts/{account_id}/realtime/turn_keys` — Create a TURN key  · required: account_id  · body: (no required fields)
+- `GET /accounts/{account_id}/realtime/turn_keys/{key_id}` — Retrieve TURN key details  · required: key_id, account_id
+- `PUT /accounts/{account_id}/realtime/turn_keys/{key_id}` — Update TURN key details  · required: key_id, account_id  · body: (no required fields)
+- `DELETE /accounts/{account_id}/realtime/turn_keys/{key_id}` — Delete TURN key  · required: key_id, account_id
 - `GET /radar/bgp/routes/realtime` — Get real-time BGP routes for a prefix  · required: 

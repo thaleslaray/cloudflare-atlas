@@ -12,8 +12,8 @@
 - `GET /accounts/{account_id}/warp_connector/{tunnel_id}` — Get a Mesh node  · required: account_id, tunnel_id
 - `PATCH /accounts/{account_id}/warp_connector/{tunnel_id}` — Update a Mesh node  · required: account_id, tunnel_id  · body: (no required fields)
 - `DELETE /accounts/{account_id}/warp_connector/{tunnel_id}` — Delete a Mesh node  · required: account_id, tunnel_id
-- `GET /accounts/{account_id}/warp_connector/{tunnel_id}/configurations` — Get Mesh node HA configuration  · required: account_id, tunnel_id
-- `PUT /accounts/{account_id}/warp_connector/{tunnel_id}/configurations` — Update Mesh node HA configuration  · required: account_id, tunnel_id  · body: ha_mode:string
+- `GET /accounts/{account_id}/warp_connector/{tunnel_id}/configurations` — Get Mesh node configuration  · required: account_id, tunnel_id
+- `PUT /accounts/{account_id}/warp_connector/{tunnel_id}/configurations` — Update Mesh node configuration  · required: account_id, tunnel_id  · body: ha_mode:string
 - `GET /accounts/{account_id}/warp_connector/{tunnel_id}/connections` — List Mesh node connections  · required: account_id, tunnel_id
 - `GET /accounts/{account_id}/warp_connector/{tunnel_id}/connectors/{connector_id}` — Get a Mesh node connector  · required: account_id, tunnel_id, connector_id
 - `PUT /accounts/{account_id}/warp_connector/{tunnel_id}/failover` — Trigger a manual failover for a Mesh node  · required: account_id, tunnel_id  · body: client_id:object

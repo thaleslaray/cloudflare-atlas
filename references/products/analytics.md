@@ -32,7 +32,9 @@
 | Web Analytics, Account/Zone, Network Analytics | — | dashboard UI | privacy-first site stats, traffic overview, L3/L4 + DDoS |
 
 GraphQL endpoint (`POST`, query as JSON body): `https://api.cloudflare.com/client/v4/graphql`.
-SQL API endpoint (`GET` or `POST`): `https://api.cloudflare.com/client/v4/analytics/sql` (catalog: `/analytics/sql/introspection`).
+SQL API endpoint (`GET` or `POST`, account-scoped): `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_TAG>/analytics/sql`
+(catalog: `…/analytics/sql/introspection`). The legacy `/analytics/sql` and `/analytics/sql/introspection` are **deprecated** but
+still work (they need the scope in SQL/body, or `account_tag`); body `scope.accountTag` is deprecated and must match the path.
 WAE SQL endpoint: `POST .../accounts/{account_id}/analytics_engine/sql`.
 
 ## Binding & config — Workers Analytics Engine (`wrangler.jsonc`)
@@ -63,12 +65,13 @@ FROM weather_data WHERE double1 > 0 GROUP BY city ORDER BY avg_humidity DESC LIM
 - **Analytics Engine SQL** — `curl` the SQL endpoint with an `Account Analytics Read` token; integrates with
   Grafana for time-series. Round `timestamp` then `GROUP BY` it for time buckets.
 - **WAE via GraphQL** — same dataset is also queryable through the GraphQL API (dashboard parity).
-- **SQL API** — every query needs an account or zone scope, a lower `timestamp` bound, and exactly
+- **SQL API** — every query is scoped by the path account (optional zone scope), needs a lower `timestamp` bound, and exactly
   one schema-qualified dataset: `events.` (sampled events, e.g. `events.httpRequests`), `states.`, or
   `logs.` (e.g. `logs.workersLogs`, Log Explorer). WAE datasets appear as
   `events.analyticsEngine.<DATASET_NAME>` (account scope only). Token: **Account Analytics Read**
-  (or **Zone Analytics Read** per named zone). Discover datasets with the introspection endpoint —
-  the catalog varies per account, don't hard-code it. CLI: `cf sql query`, `cf sql datasets`. To list a dataset's
+  (or **Zone Analytics Read** per named zone; some datasets also need that product's permissions). Discover datasets with the introspection endpoint —
+  the catalog varies per account, don't hard-code it. CLI: `cf sql query`, `cf sql datasets` use the configured account
+  (override with `CLOUDFLARE_ACCOUNT_ID`); `--scope-account` is deprecated; `cf sql datasets --account-tag` is removed (changelog-only). To list a dataset's
   `attributes` JSON keys (query as `attributes['http.method']`) add `include_attributes=true` + `dataset_name`
   (last 7 days, types `String`/`Float64`/`Bool`); `include_custom_attributes` is deprecated.
 - **SQL API from a Worker** — `"analytics": { "binding": "ANALYTICS_SQL" }` (Wrangler **4.145.0+**),
@@ -86,6 +89,15 @@ FROM weather_data WHERE double1 > 0 GROUP BY city ORDER BY avg_humidity DESC LIM
   keep field order consistent across writes (`blob1`, `double1`… map by position).
 - **No custom timestamps in WAE** — every point is auto-stamped at write time; you can't backfill.
 - **GraphQL is not a billing meter** — includes mitigated/DDoS traffic that billing excludes.
+- **Canonical GraphQL names (2026-12-16):** deprecated field names, node aliases and datasets now return non-fatal
+  `extensions.warnings` (`FIELDS_DEPRECATED` e.g. `clientIP` → `clientIp`, `NODE_DEPRECATED_ALIAS`, `DATASET_DEPRECATED`);
+  old names still work as aliases, `data`/`errors` unchanged. Log these warnings and migrate →
+  `analytics/graphql-api/migration-guides/deprecated-graphql-names/`.
+- **JWT discovery** — `accounts.jwtDiscoveryAdaptiveGroups` (all plans) inventories JWT `issuer`/`algorithm` for post-quantum
+  planning: 1% request sample, 2xx only, counts already adjusted, 15-day lookback, 7 days per query, 1,000 groups; does not
+  verify signatures → `ssl/post-quantum-cryptography/jwt-discovery/`.
+- **Roles (changelog-only, 2026-12-21):** `Observability Read`/`Write` (member role + token permission) and a `Dashboards`
+  member role → `products/observability.md`.
 - **30 days on every plan (2026-10-02):** adaptive datasets (HTTP requests, security events, DNS)
   retain at least 31 days for Free and Pro domains, queryable up to 30 days per request (was 24 h–8 d).
   Aggregated datasets like `httpRequests1hGroups` keep their per-plan limits — check the `settings`

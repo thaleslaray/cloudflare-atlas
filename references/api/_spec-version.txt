@@ -1,5 +1,5 @@
 # provenance of references/api/ — written by scripts/refresh --close --spec
-sliced: 2026-12-09
-source: ../raw/api-schemas/openapi-2026-12-09.json
-sha256: a716aa74d633c4acaba3463dc47923b7b335db5db0336742070cf7342ab27d71
-bytes:  30664564
+sliced: 2026-12-23
+source: ../raw/api-schemas/openapi-2026-12-23.json
+sha256: a0ec056a6d110af458ca338b55be16752aa771de0a727fef83484230f9223d13
+bytes:  32763026

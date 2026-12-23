@@ -32,12 +32,17 @@
   match (route to a different backend). Host/SNI/DNS overrides are **Enterprise-only**; the
   destination port override is available on **all plans**.
 - **Configuration Rules** — override Cloudflare **settings** for matching requests (SSL mode,
-  security level, cache level, Polish, etc.) instead of applying them zone-wide.
+  security level, cache level, Polish, etc.) instead of applying them zone-wide. Includes **Disable Google tag gateway**
+  (API `"disable_google_tag_gateway": true`; 2026-12-18) → `google-tag-gateway.md`.
 - **Compression Rules** — choose response compression (gzip/brotli/zstd) by content type / extension.
 - **Snippets** — short **JavaScript** for logic beyond built-in actions (JWT validation, complex
   redirects, multi-origin retry). The bridge between Rules and Workers; runs in the Workers runtime
   but with tight limits (see below).
 - **Custom Errors** — serve custom content for origin/Cloudflare/Worker error responses.
+  **Response headers on custom error rules** (2026-12-22; `rules/custom-errors/reference/parameters/#response-headers`): `action_parameters.headers`,
+  **API only**, **≤30** per rule, added in order; each has `name` + exactly one of `value` (literal, ≤4,096 chars) or `expression` (returns a string).
+  Reserved: `Content-Type` (use `content_type`), `Cache-Control`, `Expires`, `Referrer-Policy`, `X-Frame-Options`, `Content-Encoding`, `cf-*`/`x-cf-*`
+  and others Response Header Transform Rules cannot modify. Same idea for WAF *Block* responses → `waf.md`.
 - **Cloud Connector** — route matching traffic to a public cloud bucket/service: Cloudflare R2 (public, custom domain — not `r2.dev`), AWS S3, Google Cloud Storage, Azure Blob Storage, Oracle Cloud Object Storage.
   **Generally available** on all plans (the live page no longer says beta). It routes but does not authenticate. **AWS China Regions** S3 hostnames (changelog 2026-12-11; `rules/cloud-connector/providers/`): `*s3.<REGION>.amazonaws.com.cn`, `*s3.dualstack.<REGION>.amazonaws.com.cn`, `*s3-website.<REGION>.amazonaws.com.cn` (no `s3-website-<REGION>` form there); **API or Terraform only — the dashboard does not accept them yet**.
 - **Page Rules** — **deprecated/legacy** URL-pattern actions. Use the modern rule products above for
@@ -69,6 +74,9 @@ All of these take **precedence over Page Rules**.
 - **Expression language, 2026-10** (`ruleset-engine/rules-language/`):
   - **Dynamic comparisons** — `eq`/`ne`/`lt`/`le`/`gt`/`ge` accept a field or function result on the
     right side (same scalar type both sides): `http.request.uri.path ne raw.http.request.uri.path`.
+  - **`strip_prefix(source, prefix)` / `strip_suffix(source, suffix)`** (2026-12-22; all HTTP products, all plans) — remove once, exact and
+    case-sensitive; unchanged if no match, nil if `source` is nil. `source` = field or function result (no literal), 2nd arg = non-empty constant:
+    `strip_suffix(http.host, ".example.com") in {"shop" "store"}`.
   - **`coalesce(a, b, …)`** — first non-nil argument (≥2, same type); fallback for missing values.
   - **`hash_in_range(min, max, seed…)`** — all HTTP products, all plans. Range `[min, max)`, literal
     bounds, seeds must be fields; e.g. ~10% sample: `hash_in_range(0, 100, cf.random_seed) < 10`.
@@ -83,7 +91,10 @@ All of these take **precedence over Page Rules**.
     `rules/transform/examples/sign-private-storage-requests/` — Cloud Connector routes to the bucket + Request Header Transform sets date, payload-hash and `Authorization` headers. Caveats from
     that page: the filter must exclude visitor `Authorization`/`x-amz-*`/`x-goog-*` headers and `http.request.headers.truncated`; sign the literal bucket hostname (Transform runs before Cloud Connector sets `Host`);
     GET/HEAD without body, one object path only; bypass cache while testing; secrets in expressions are readable by anyone with config access.
-  - **`cf.tls_client_key_exchange_group`** (String; changelog 2026-12-11; `ruleset-engine/rules-language/fields/reference/cf.tls_client_key_exchange_group/`): TLS key exchange group negotiated between client and Cloudflare (not Cloudflare→origin). Values include `X25519MLKEM768` (hybrid post-quantum), `X25519`, `P-256`; returns `UNK` (group unknown), `NONE` (no named group) or `""` (no client TLS metadata). A classical value does not prove the client lacks post-quantum support. Use in a WAF custom rule, e.g. `(http.request.uri.path eq "/login" and not cf.tls_client_key_exchange_group in {"X25519MLKEM768"})` with Block — it acts on the HTTP request after the handshake, unlike a hostname-wide minimum TLS version. To measure adoption, a Request Header Transform can set `X-TLS-Key-Exchange-Group` to the field (changelog-only).
+  - **`cf.tls_client_key_exchange_group`** (String; changelog 2026-12-11; `ruleset-engine/rules-language/fields/reference/cf.tls_client_key_exchange_group/`): TLS key exchange group negotiated between client and Cloudflare (for Cloudflare→origin see the next bullet). Values include `X25519MLKEM768` (hybrid post-quantum), `X25519`, `P-256`; returns `UNK` (group unknown), `NONE` (no named group) or `""` (no client TLS metadata). A classical value does not prove the client lacks post-quantum support. Use in a WAF custom rule, e.g. `(http.request.uri.path eq "/login" and not cf.tls_client_key_exchange_group in {"X25519MLKEM768"})` with Block — it acts on the HTTP request after the handshake, unlike a hostname-wide minimum TLS version. To measure adoption, a Request Header Transform can set `X-TLS-Key-Exchange-Group` to the field (changelog-only).
+  - **`cf.tls_origin_key_exchange_group`** (String; 2026-12-22; `ruleset-engine/rules-language/fields/reference/cf.tls_origin_key_exchange_group/`): group negotiated
+    **Cloudflare→origin** (`X25519MLKEM768`, `X25519`, `P-256`, …). **Response phases only** (e.g. Response Header Transform, custom error rules). `UNK` = TLS with unknown group;
+    `""` = no TLS to origin for this request (cache hit, plain HTTP, response generated by Cloudflare). With Tiered Cache it describes the data center that contacted the origin.
   - **`cf.appsec.request.failed_detections`** (2026-10-09) also works in zone Request Header Transform Rules (→ `waf.md`).
 
 ## Gotchas

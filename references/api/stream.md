@@ -7,6 +7,9 @@
 
 > ⚠️ Verify shapes/params against the live API docs before relying on them — specs drift.
 
+> Note: since 2026-12-23 the spec also lists 48 operations under `/accounts/{account_id}/media/*` with the same shape and the same
+> tag as `/stream/*`. No live docs page read so far explains them and `/stream` is not marked deprecated, so they are left out: use `/stream`.
+
 - `GET /accounts/{account_id}/stream` — List videos  · required: account_id
 - `POST /accounts/{account_id}/stream` — Initiate video uploads using TUS  · required: Tus-Resumable, Upload-Length, account_id
 - `POST /accounts/{account_id}/stream/clip` — Clip videos given a start and end time  · required: account_id  · body: clippedFromVideoUID:string, endTimeSeconds:integer, startTimeSeconds:integer

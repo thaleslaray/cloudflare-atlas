@@ -60,8 +60,17 @@ if (s && s < 30 && !request.cf?.botManagement?.verifiedBot)
 - **Heuristics** — pattern-match known malicious fingerprints; deterministic, sets **score = 1** (occasionally 29).
 - **Machine Learning** — majority of detections; supervised model over billions of daily requests → score 2–99.
 - **JavaScript Detections (JSD)** — invisible JS injection to catch headless browsers; on by default, optional.
-- **Anomaly Detection** — *deprecated* (no new onboarding); per-domain baseline outlier detection.
+- **Anomaly Detection (legacy)** — **retired** (2026-12-18), cannot be enabled. The `Anomaly detection` / `Behavioral Analysis` score *source* stays, used by newer behavioral
+  detections (scraping, account takeover). **Who must check:** Enterprise BM zones that had the legacy engine on **and** have **Auto-update machine learning** off (changelog-only
+  wording): filter Security Analytics by score source Anomaly detection + score 1, then turn auto-update on (**Security → Settings → Bot Management → Configurations**). Former score-1
+  traffic may now score 2–99 via ML (changelog-only; Heuristics still gives 1) — recheck thresholds.
 - The `__cf_bm` cookie smooths scores across a user's session to cut false positives.
+
+## Bot verification (operators of a bot)
+Methods (`bots/reference/bot-verification/`): Web Bot Auth, IP list validation, **Reverse DNS validation**. Reverse DNS (verified bots only) = PTR suffix + user agent:
+- Submit domain suffix(es) **you own** (not a cloud/host provider's default PTR names), your user agents and **distinct** UA match patterns. Suffixes match whole DNS labels.
+- **Every** IPv4 and IPv6 address the bot uses needs a PTR under a suffix; forward-confirmed (A/AAAA resolves back) is the form's default — turn off only if yours isn't. Losing the PTR loses verification.
+- Pre-check: `dig -x <ip> +short`, then `dig <ptr-hostname> A +short`.
 
 ## Config & access patterns
 - **No `wrangler.jsonc` binding.** Bot data arrives automatically on `request.cf.botManagement` in any Worker

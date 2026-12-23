@@ -66,7 +66,16 @@ ingress:
 Validate before deploy: `cloudflared tunnel ingress validate` · test a URL: `cloudflared tunnel ingress rule https://app.example.com`.
 **Firewall:** allow egress to Cloudflare on port **7844** (TCP/UDP, http2/quic). Block all ingress.
 Blocked UDP → `cloudflared` retries QUIC with backoff (2 → 64s), then falls back to HTTP/2 over TCP.
-Port 443 egress is optional (auto-update checks, Access JWT validation).
+Port 443 egress is optional (auto-update checks, Access JWT validation) — **except `api.cftunnel.com:443`, required with `--pq`**.
+
+**Post-quantum authentication (beta; `tunnel/configuration/#post-quantum-authentication-beta`).** By default connections prefer `X25519MLKEM768` key agreement and
+fall back to classical on connection issues. `--pq` (= `--post-quantum`, or `TUNNEL_POST_QUANTUM=true`) with `cloudflared` **≥ 2026.12.2** also authenticates Cloudflare's tunnel
+endpoint with **ML-DSA-44** certificates (Cloudflare private CA) and **requires** PQ key agreement — **no classical fallback**. Opt in: update every replica, open
+`api.cftunnel.com:443` (bootstrap + trust anchor), run `cloudflared tunnel run --pq --token <TUNNEL_TOKEN>`. Downloading `cloudflared` and fetching the trust anchor still rely on public WebPKI.
+
+**Commands** (`tunnel/reference/useful-commands/`): the `cf` CLI manages tunnels via the API and runs `cloudflared` locally — `cf tunnels list|create|get|delete`, `cf tunnels token get <ID>`,
+`cf tunnels run <ID or NAME>`, `cf tunnels quick-start <URL>`, `cf tunnels connections list --tunnel-id <ID>`, `cf tunnels tail <ID>`, `cf tunnels diag`; `--dry-run` previews the API call.
+`cf tunnels list` includes deleted and non-`cloudflared` tunnels unless filtered (`--tun-types cfd_tunnel --is-deleted false`). The same page lists the `cloudflared` equivalents.
 
 ## Routing & supported protocols
 Published-application services: **HTTP, HTTPS, UNIX(+TLS), TCP, SSH, RDP, SMB, HTTP_STATUS, BASTION, HELLO_WORLD**
@@ -76,6 +85,9 @@ Non-HTTP (TCP/SSH/RDP/SMB) stream over WebSocket — end users run `cloudflared 
 or use Client-to-Tunnel (Cloudflare One Client) for long-lived sessions. Private network:
 `warp-routing: { enabled: true }` + `cloudflared tunnel route ip add 10.0.0.0/8 my-tunnel`
 (dashboard equivalent: **Networking → Routes → Create route → Tunnel CIDR**).
+**Hostname routes** (`cloudflare-one/networks/routes/add-routes/`) have a match type (`match_type` in the API): `suffix` (**Hostname and subdomains**, default) or
+`exact` (**Only this hostname**). Precedence: exact, then longest suffix (e.g. exact `ssh.internal.local` → tunnel B while suffix `internal.local` → A). One route per hostname (`409`);
+exact routes need standard form (lowercase, no leading/trailing dot, no `*`). Changes apply to new connections; check with **Routes → Test a route** (account-level role).
 gRPC works over private subnet routing only — **not** supported on published/public hostnames.
 
 ## Gotchas

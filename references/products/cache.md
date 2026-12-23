@@ -124,7 +124,8 @@ works on custom domains / Pages Functions — no effect in the dashboard editor 
 - **Cache + Cache Rules + Tiered Cache: free** on all plans (Tiered Cache now part of Smart Shield).
 - **Cache Reserve** is usage-based (paid plan; `Smart Shield Advanced` includes 2 TB —
   developers.cloudflare.com/smart-shield/configuration/cache-reserve/):
-  Storage **$0.015 / GB-month** · Class A ops (writes) **$4.50 / M** · Class B ops (reads)
+  Storage **$0.015 / GB-month** (standalone rises to **$0.0185**: pay-as-you-go subscribed before 2027-01-01 from **2027-03-15**; new or re-subscribed on/after
+  2027-01-01 immediately; contracts at renewal. `changelog/post/2026-12-16-cache-reserve-storage-pricing/`; the pricing table still showed $0.015 on 2026-12-23) · Class A ops (writes) **$4.50 / M** · Class B ops (reads)
   **$0.36 / M**. A miss ≈ 1 Class A + 1 Class B; a hit ≈ 1 Class B; assets >1 GB incur more ops.
 - **Limits:** max cacheable file size **512 MB** (Free/Pro/Business), **5 GB** Enterprise (raisable).
   Cache Reserve file limits = R2 limits. (Cache Rules caps: see Cache Rules above.)

@@ -61,11 +61,15 @@
   case-sensitive by default (use `lower()`); English operators must be lowercase. `starts with` /
   `ends with` / `is in list` exist only in the dashboard — write them as the `starts_with()` / `ends_with()`
   functions or `<field> in $<LIST>`.
+- **Recent (2026-12-22)**: `strip_prefix()` / `strip_suffix()` (all HTTP products and plans; remove once, case-sensitive) and the response-phase
+  field `cf.tls_origin_key_exchange_group` (Cloudflare→origin TLS group). Details → `rules.md`.
 - **Actions** (availability depends on the phase). Terminating: `block`, `managed_challenge`, `js_challenge`,
   `challenge`, `redirect`, `serve_error`, `log_custom_field`. Non-terminating: `skip` (skips *some* rules,
   per config), `log` (Enterprise only), `execute` (run another ruleset), `rewrite` (Transform Rules),
   `route` (Origin Rules), `set_config` (Config Rules), `set_cache_settings` (Cache Rules),
   `compress_response` (Compression Rules). Last non-terminating change in a phase wins; first terminating wins.
+- **Response headers on `block` and custom error rules** (2026-12-22, API only, ≤30 per rule): `name` + `value` or `expression`. `block` puts them
+  in `action_parameters.response.headers` (→ `waf.md`); custom error rules in `action_parameters.headers` (→ `rules.md`).
 
 ## Rulesets API (key patterns)
 Base URL `https://api.cloudflare.com/client/v4`, Bearer token. Scope is `/zones/{zone_id}` or

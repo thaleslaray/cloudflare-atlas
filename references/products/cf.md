@@ -2,7 +2,7 @@
 
 > One command-line interface for the public Cloudflare API and Workers projects — beta from
 > 2026-09-28, `1.0.0-rc.1` from 2026-11-17, **`cf` 1.0 generally available since 2026-12-08** (changelog: "the recommended default
-> CLI for all Cloudflare projects, both new and existing"). 2,900+ API commands (most print JSON) plus typed `cloudflare.config.ts` config.
+> CLI for all Cloudflare projects, both new and existing"). 2,900+ API commands (most print JSON) plus typed `cloudflare.config.ts` config. npm `latest` on 2026-12-23: **1.3.0**.
 
 ## Contents
 - When to use (and when not)
@@ -37,6 +37,11 @@
 - **Resource commands:** zones, DNS, R2, D1… e.g. `cf dns records list --zone example.com`. They take
   the IDs the API expects (D1 database **ID**, not name) and act on **remote** data (`--local` only for
   some KV/D1/R2). `--dry-run` prints the request as JSON and needs no credentials.
+- **Import a deployed Worker** (changelog-only, 2026-12-18; not on a live `cf` docs page): `cf init --from-worker <name>` (or `cf init ./dir --from-worker <name>`, new or empty dir) downloads the active version's code and writes `cloudflare.config.ts`; the deployed Worker is untouched.
+  Needs a **single active ES module version**; no Python Workers, static assets, container-backed DOs or Node.js compat v1; secret values and linked resources' data are not downloaded.
+- **Export a Durable Object's SQLite DB:** `cf durable-objects export --worker W --class C --name N` (≥1.0.0; `--bookmark`/`--timestamp` ≥1.2.0; no `--local`) — details and limits in `durable-objects.md`.
+- **SQL API:** `cf sql query "<SQL>"` / `cf sql datasets` use the **configured account** (override once with `CLOUDFLARE_ACCOUNT_ID=…`) and account-scoped `/accounts/<ACCOUNT_TAG>/analytics/sql[/introspection]` endpoints.
+  `--scope-account` deprecated (must match the resolved account); `--scope-zone` needs that account to own the zone; `--include-custom-attributes` → `--include-attributes`; `--account-tag` removed from `sql datasets` (changelog-only). Legacy `/analytics/sql*` endpoints deprecated but available.
 - **Source maps:** `cf deploy` uploads every source map in the build output by default (since 2026-10-20). Vite plugin
   ≥1.64.0 generates Worker maps by default; opt out by setting `build.sourcemap` to `false` on the Worker's Vite environment
   (`ssr` by default). `cf migrate` does not carry `upload_source_maps` over.

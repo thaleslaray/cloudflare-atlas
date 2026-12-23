@@ -47,7 +47,7 @@ No Wrangler binding — Logpush is configured via dashboard or the REST API, per
     "output_type": "ndjson",          // ndjson (default) | csv
     "sample_rate": 1.0                // 0.0 (excl) .. 1.0; 0.1 = 10% of records
   },
-  "kind": "edge"                       // "edge" = Edge Log Delivery (http_requests only); omit for normal
+  "kind": "edge"                       // "edge" = Edge Log Delivery (27 datasets, below); omit for normal
 }
 ```
 `destination_conf` schemes: `r2`, `s3`, `gs`, `azure`, `https`, `sumo`, `splunk`, `sentinelone`,
@@ -74,6 +74,18 @@ token on job create).
   → `products/basin-pipelines.md`, `products/basin-catalog.md`, `products/basin-sql.md`
 - Fields per dataset: `GET .../logpush/datasets/{dataset}/fields` (and `/fields/default`).
 - **Custom fields** (HTTP requests only): request/response headers + cookies, for all zone http_requests jobs.
+
+## Edge Log Delivery (`"kind": "edge"`)
+Sends straight from the edge: lower latency, smaller and more frequent batches; you set only a **maximum** batch interval
+(30 s–5 min). Dashboard: **Advanced Options** → **Log delivery method** → **Edge** (not offered for `ai_gateway_events`,
+`dlp_forensic_copies`, `ssh_logs`). **The method of an existing job can't be changed**; `dlp_forensic_copies` and
+`ssh_logs` jobs are always edge, even without `kind`. **27 datasets** (2026-12-17):
+`access_requests`, `account_abuse_protection_events`, `ai_gateway_events`, `biso_user_actions`, `dex_application_tests`,
+`dex_device_state_events`, `dlp_forensic_copies`, `dns_firewall_logs`, `dns_logs`, `gateway_dns`, `gateway_http`,
+`gateway_network`, `http_requests`, `ipsec_logs`, `magic_ids_detections`, `mcp_portal_logs`, `mnm_flow_logs`,
+`page_shield_events`, `sinkhole_http_logs`, `spectrum_events`, `ssh_logs`, `turnstile_events`, `warp_config_changes`,
+`warp_toggle_changes`, `websocket_analytics`, `workers_trace_events`, `zaraz_events`.
+→ `logs/logpush/logpush-job/edge-log-delivery/`
 
 ## Key API / access patterns
 - **Manage jobs:** `POST/GET/PUT/DELETE .../logpush/jobs[/{id}]`. Token perm `Logs Write` — **all** Logpush
@@ -103,8 +115,7 @@ token on job create).
 - **PUT replaces `output_options` entirely** — omitted fields reset to defaults (e.g. dropping
   `timestamp_format` reverts to `unixnano` on API jobs). Always send the full object.
 - **Push frequency is fixed (~1/min)** and not adjustable; `max_upload_bytes` / `max_upload_records` control batch *size*, not
-  latency. Only **Edge Log Delivery** (`"kind":"edge"`, http_requests only) lets you set a max batch
-  interval, between 30 s and 5 min.
+  latency. Only **Edge Log Delivery** (above) lets you set a max batch interval, between 30 s and 5 min.
 - `sample_rate` stacks on top of any upstream `SampleInterval` (e.g. Network Analytics) — multiply them.
 - **Logpull CMB limit:** unavailable when Customer Metadata Boundary is set to EU-only.
 - **CVE-2021-44228 redaction** (`${`→`x{`) is API-only; editing the job in the dashboard resets it to false.

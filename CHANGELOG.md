@@ -12,6 +12,50 @@ One entry per pass. Newest first.
 
 ---
 
+## 2026-12-23
+
+**Refresh pass on the 2026-12-21 weekly check, re-run on 2026-12-23 before starting (it had moved): 33 product files by five Sonnet agents on disjoint sets (~1.75 M tokens); the main session spot-checked each group against the live pages, re-sliced the API and ran the gates. Copies were in sync before starting.**
+
+**Detected.** live=113 / known=113. New subtrees: `terraform/{configure-resources,versioning-with-git,examples-by-product,get-started}` (32 pages: the Terraform docs were rewritten), `realtime/sfu/features/sip` (+7, a launch), `ai/models/quiverai` (+2). 53 prefixes gone, all under `ai/models/@cf/`. 28 single-page additions. 11 new NOT FOUND tokens (agents 4, workers-ai 4, terraform 2, think 1).
+
+**Curated**
+- `terraform.md` 100→145 — rewritten: one method of auth, folder/state layout, R2 backend with `use_lockfile`, CI and drift, cf-terraforming with import blocks and its silent-data-loss cases, Workers resources, v4→v5, provider 5.30.0 changes. Provider facts come from GitHub (`terraform-provider-cloudflare` docs and CHANGELOG, cf-terraforming README).
+- `realtime.md` 166→219 — SIP dial-in (beta) for SFU and RealtimeKit; `k1` TURN keys, cookie reuse, 64-character `customIdentifier`.
+- `artifacts.md` 144→169 — `@cloudflare/artifacts` SDK, `listRefs`, path-based `readTree`, browser `/content` routes, error codes; API part re-read (closes 2026-12-15 item 4 except event subscriptions and metrics).
+- `agents.md` 220→225 · `think.md` 189→194 — Agents SDK 0.38 / Pi 1.11 (`abort()` → `{ withdrawn }`, dropped model ids throw), agent tracing through the `otlp` binding with **content recorded by default**. The "ahead of the docs" blocks of 2026-12-16 are gone: the live pages caught up.
+- `workers.md` 190→206 — federated credential bindings and `oidc_tokens`, inbound UDP, `tlsClientKeyExchangeGroup`. `durable-objects.md` 146→152 — database export; sync storage spans gone. `containers.md` 162 · `sandbox.md` 155 — 8 vCPU / 24 GiB / 40 GB per instance. `workers-vpc.md` 101→105 — `connect()` over TLS and on TCP Services. `spectrum.md` 109→111 — how-to re-read in full, UDP. `browser-run.md` 206→210 — `ownedZoneCrawl`, REST path now `/browser-run/`. `cf.md` 90→95 — `cf init --from-worker`, DO export, account-scoped SQL.
+- `workers-ai.md` 208 · `ai.md` 92 — catalog re-measured: 55 `@cf` + 268 third-party = 323. `ai-gateway.md` 188→200 — gateway-scoped tokens, REST on custom domains. `basin-sql.md` 100→108 — `stats.enabled`. `flagship.md` 112→127 — OFREP, analytics. `analytics.md` 124→136 · `observability.md` 131→144 · `logs.md` 135→146 (Edge Log Delivery, 27 datasets) · `fundamentals.md` 133→138 (three roles). `ohttp.md` compared with its changelog post, no change.
+- `rules.md` 134→145 · `ruleset-engine.md` 124→128 · `waf.md` 172→178 — strip functions, origin TLS key exchange field, response headers on block and custom errors. `ssl.md` 139→150 — JWT discovery. `bots.md` 112→121 — Anomaly Detection engine retired, reverse DNS validation. `cloudflare-challenges.md` 127, `cache.md` 138 (Cache Reserve $0.0185 in 2027), `smart-shield.md` 113, `tunnel.md` 153→165 (`--pq`, hostname match types), `mesh.md` 176, `google-tag-gateway.md` 76.
+
+**The 53 missing `@cf` prefixes are 24 models**, all on the 2026-11-20 deprecation list; their pages now 404 (spot-checked). The IDs stay in `workers-ai.md` as a migration list, so four of them are expected NOT FOUND tokens.
+
+**Corrections (errors that would have shipped)**
+- `terraform.md`: D1 "50,000 dbs/account" → 1,000,000 on Paid (100,000 included).
+- `containers.md` / `sandbox.md`: per-instance maximums were half the current ones; Sandbox Paid subrequests 1,000 → 10,000 default.
+- `ai-gateway.md`: "Run tokens are not per-gateway" and REST needing Workers AI permission are stale.
+- `logs.md`: Edge Log Delivery was "`http_requests` only".
+- `google-tag-gateway.md`: "no public API" (there is one) and "Configuration Rules cannot disable it" (they can).
+- `smart-shield.md`: tag/host/prefix purge forces a miss, not a revalidation. `mesh.md`: overlapping hostnames are supported through exact/suffix precedence. `tunnel.md`: port 443 is required with `--pq`.
+- `workers-vpc.md`: `connect()` was "plaintext, Networks only". `spectrum.md`: `full-strict` → `strict`; Tunnel origins through virtual networks. `workers.md`: Vite plugin v2 is no longer `@beta`.
+- `workers-ai.md`: "cold start ~1–3s" removed, no source on any live page; examples moved off a removed model.
+
+**API re-sliced from the 2026-12-23 spec** (4,159 operations, +184 / −22). Matcher validated against the 2026-12-09 spec first (no coverage lost). New roots seeded: `browser-run/*` (all 34 `browser-rendering` operations are now `deprecated`), `realtime/{sfu_apps,turn_keys}`, `ai/models` + `ai/catalog/models`, account and zone `observability/*`, `session_identifier`. Health gates all zero; bodies 713/713. The stale "closed beta, no POST" note in `api/artifacts.md` was replaced.
+
+**NOT FOUND review.** 62 new tokens, reviewed by group: composed forms (`action_parameters.response.headers`, `/:ns/…`, commands with placeholder names), provider facts that live on GitHub (terraform), changelog- or release-note-only flags and span names (`cf`, agents), paths outside the product corpus (changelog posts), and the four removed model IDs. One redirecting link in `think.md` fixed. The "STALE STATUS" warning on `realtime` is a false positive: "beta" there is SIP, not transcription. Verify and probe baselines re-recorded.
+
+**Deferred**
+1. **No product file for BYOIP or Data Localization.** `byoip/delete-a-prefix` (withdraw first; API delete only for CDN/Spectrum bindings; whole-prefix service binding goes last) and `data-localization/how-to/gateway-regional-services` (one Gateway certificate per region; `PUT /accounts/{id}/zerotrust/region` can interrupt connections; no automatic failover) are recorded only here.
+2. Cloudflare One launches of 2026-12-15..18 (Events over MCP, Enterprise-Managed Authorization, Access hostname targets, allowed SSH actions, Device Authorization Grant, service token limit 1,000, OAuth permission grants, `ws.upgrade`, WAN return routing): sibling `cloudflare-one` skill; whether it covers them was not checked.
+3. `/accounts/{account_id}/media/*` (48 operations, same tag as Stream) has no docs page found; noted in `api/stream.md`, not sliced. Also unsliced: `/browser/watermarks` (Browser Isolation), organization policies, `wallets/activation`.
+4. Pages that disagree, both recorded: Cache Reserve pricing table still $0.015; custom block body 2 KB vs 30 KB; Spectrum Argo for UDP; Think configuration page vs AI SDK page on string models; roles reference pages do not list the three new Observability/Dashboards roles yet; Workers AI pricing still lists removed models.
+5. Changelog-only claims, labelled: federated credentials "beta", `cf init --from-worker`, `cf sql` flag removals, Wrangler 4.164.0+ for VPC certificates, Precursor outcome names, Anomaly Detection "who must act", Smart Shield Advanced price exemption, the three roles.
+6. SIP dial-in pricing is not stated on the SFU or RealtimeKit pricing pages.
+7. Not re-verified: lines outside the areas touched, in particular Realtime DataChannels / Whiteboard / noise cancellation, the Claude Code / Codex / Exo sections of `agents.md`, most Think subpages, the Smart Shield package table, the `0.12.14` eMudhra note in `sandbox.md`. No `cf` command was run.
+8. Tooling: still no check for "npm is ahead of the skill", and `refresh --close` still cannot forward `--force`. `verify-products` cannot audit a single product.
+9. Carried over: 2026-12-15 items 1 (delegate-a-prefix), 3, 4 (event subscriptions and metrics only), 6, 7, 8, 9 and 10; 2026-12-16 items 1 (the `migration-to-otlp-tracing*` repo guides only) and 4.
+
+---
+
 ## 2026-12-16
 
 **Small follow-up pass by the main session, two files. Trigger: the operator asked whether the Agents SDK is still beta; `npm view agents` showed 0.36.2 and then 0.37.0 while `agents.md` described 0.35. Copies were in sync before starting.**

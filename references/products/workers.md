@@ -8,6 +8,7 @@
 - Binding & config
 - Key APIs (handlers & context)
 - Workers Previews (per-branch environments)
+- Federated credentials (no static cloud API keys)
 - Putting a Worker behind Access (sign-in)
 - Gotchas
 - Pricing & limits
@@ -42,13 +43,13 @@
 - **Source maps upload by default** from Wrangler **4.150.0** (`deploy`, `versions upload`, `preview`; `cf deploy`); older: set `true`
   (which also makes unresolvable inline `data:` maps fail the upload). Opt out: `upload_source_maps: false` / `--no-upload-source-maps`.
   Vite plugin ≥1.64.0 generates Worker maps by default.
-- **Vite plugin v2 (beta)**, `@cloudflare/vite-plugin@beta` + `cf`): config is `cloudflare.config.ts` (no Wrangler files), deploys with `cf deploy` (Wrangler can't), Vite ≥7, `ssr` environment, output `.cloudflare/output` — `workers/vite-plugin/v2-beta/`.
+- **Vite plugin v2** (`@cloudflare/vite-plugin@2` + `cf`): config is `cloudflare.config.ts` (no Wrangler files), deploys with `cf deploy` (Wrangler can't), Vite ≥7, `ssr` environment, output `.cloudflare/output` — `workers/vite-plugin/v2-beta/`.
 - **Vite+** (`viteplus.dev`; Vite + format/lint/typecheck/test via `vp`) works with the Cloudflare Vite plugin; adopting it keeps your framework scripts, deploy command and config format — `workers/vite-plugin/vite-plus/`.
 - **Remix 3** (`workers/framework-guides/web-apps/remix/`): `cf init` + Vite+ + third-party Pitlane Remix Vite plugin + Cloudflare Vite plugin, deployed with `cf deploy` (Node ≥24). Remix v2 → React Router guide.
 - **EmDash**: open-source Astro CMS on Workers + D1 (content) + R2 (media), MCP server; `npm create emdash@latest -- my-emdash-site` (Node ≥22.23.4) — `workers/framework-guides/web-apps/emdash/`.
 - **Vercel → Workers** (`workers/static-assets/migration-guides/vercel-to-workers/`): per-framework guides for Astro, Next.js (vinext), Nuxt, React Router/Remix, SvelteKit, TanStack Start, static/SPA; use compat date ≥`2026-08-04`; `/_vercel/image` and `/_vercel/insights` URLs 404 after migrating, ISR/`s-maxage` has no 1:1 equivalent (prerender or framework cache integration).
 - **`Firebase Hosting` / GitHub Pages → Workers** (`workers/static-assets/migration-guides/firebase-to-workers/`, `workers/static-assets/migration-guides/github-pages-to-workers/`): `wrangler.jsonc` with `assets.directory` (Firebase `hosting.public`; `./_site` for Jekyll); SPA needs `not_found_handling` set to `"single-page-application"` (`"404-page"` for a custom `404.html`); Firebase headers/redirects move to `_headers`/`_redirects`; Jekyll needs a `Gemfile` with `github-pages` and build command `bundle exec jekyll build`; deploy via Workers Builds, then drop the old DNS records and attach a Custom Domain (zone's DNS must be on Cloudflare).
-- **Vite frontend on an existing Worker** (`workers/vite-plugin/existing-worker/`, Vite plugin v2 beta + `cf`): run Vite and `cf` from `frontend/`; v2 ignores Wrangler config (`npx cf migrate ../worker/wrangler.jsonc --bundler vite --no-install --force` writes `cloudflare.config.ts`), `entrypoint` + `assets` with `runWorkerFirst` (`/api/*`, `/ws`) sends API/WebSocket to the Worker and the rest to the SPA; `cf dev` / `cf deploy`.
+- **Vite frontend on an existing Worker** (`workers/vite-plugin/existing-worker/`, Vite plugin v2 + `cf`): run Vite and `cf` from `frontend/`; v2 ignores Wrangler config (from `frontend/`, `npx cf migrate --wrangler-config ../worker/wrangler.jsonc --force`), `entrypoint` + `assets` with `runWorkerFirst` (`/api/*`, `/ws`) sends API/WebSocket to the Worker and the rest to the SPA; `cf dev` / `cf deploy`.
 - **Self-host with `workerd` clustering — EXPERIMENTAL** (changelog 2026-12-03; docs at workerd.dev, not mirrored here; release is to gather feedback): several `workerd` instances form one cluster sharing an object-storage bucket that supports conditional writes (R2, Amazon S3, Google Cloud Storage). `workerd` reads `wrangler.json`/`wrangler.jsonc` directly (supported keys only): `npx workerd serve .`; clustering needs `--experimental`, `WORKERD_CLUSTER_BUCKET=s3://BUCKET/PREFIX`, `WORKERD_CLUSTER_KEY` (≥32 bytes, same on every instance) and a per-instance `--cluster-addr`; R2/S3 also need `AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Image `docker.io/cloudflare/workerd` (linux/amd64 and linux/arm64; no esbuild → `"no_bundle": true`, pre-bundled ES module `main`). Built-in D1, R2, Workflows, Cron Triggers, Static Assets, Cache API, Rate Limits, KV, Queues are also `--experimental` (KV/Queues in a cluster need `config.capnp`; Rate Limits are per-instance). Meant for one application whose code you trust — `workerd` is not a hardened sandbox. DO behaviour → `durable-objects.md`.
 - Other bindings/triggers: `routes`, `triggers.crons`, `services` (Worker-to-Worker RPC),
   `durable_objects`, `queues`, `placement: { mode: "smart" }`, `analytics: { binding }` (Analytics SQL:
@@ -65,12 +66,15 @@
   };
   ```
 - Other handlers: `scheduled(event, env, ctx)` (cron), `queue(batch, env, ctx)`, `tail(events, ...)`, `connect(socket, env, ctx)`.
-- **Inbound TCP — `connect()` handler (public beta, 2026-11-19)**: receives a `Socket` (`readable`/`writable`/`opened`/`closed`); the connection closes
-  when the returned promise settles (await your pipes). No compat flag. A **Spectrum app with a Worker origin** delivers public TCP to it (an HTTP `CONNECT`
-  to the Worker URL does not); a service binding can also call `env.X.connect(addr)` (receiver: `connect()` export or a `WorkerEntrypoint` method).
-  `socket.opened` gives `remoteAddress` (client IP:port; `undefined` if unavailable) and `localAddress` (Spectrum edge port). `socket.startTls()` on an inbound
-  Spectrum socket is unsupported (STARTTLS protocols: proxy to a backend that upgrades). Proxy pattern: outbound `connect()` with `allowHalfOpen: true`, `pipeTo` both ways.
-  Spectrum setup/plans: `spectrum.md`; gRPC to a Container: `containers.md`. → `workers/runtime-apis/handlers/connect/`
+- **Inbound TCP and UDP — `connect()` handler (public beta)**: receives a `Socket` (`readable`/`writable`/`opened`/`closed`); it closes
+  when the returned promise settles (await your pipes). A **Spectrum app with a Worker origin** delivers public traffic to it (an HTTP `CONNECT` to the Worker URL does not).
+  `socket.opened` gives `remoteAddress` (client IP:port; `undefined` if unavailable) and `localAddress` (Spectrum edge port).
+  - **TCP**: no compat flag. A service binding can also call `env.X.connect(addr)` (receiver: `connect()` export or a `WorkerEntrypoint` method; TCP only). `socket.startTls()` on a
+    Spectrum socket is unsupported (STARTTLS protocols: proxy to a backend that upgrades). Proxy pattern: outbound `connect()` with `allowHalfOpen: true`, `pipeTo` both ways.
+  - **UDP**: compat date ≥`2026-12-16` or `udp_ingress`. One invocation per flow (client IP + source port); each `readable` chunk is one datagram (`Uint8Array`, may be empty), each write sends one back;
+    the flow ends on idle; `socket.protocol` is `"udp"`/`"tcp"`. **No outbound UDP**, and a UDP socket can't cross RPC or service bindings — pass the bytes over RPC (e.g. to a DO). Keep payloads <1,200 bytes (fragments are dropped).
+  - Local test without Spectrum: `connect` triggers (`protocol`, `port`) in `wrangler.jsonc` or `triggers.connect()` in `cloudflare.config.ts`.
+  - Spectrum setup/plans: `spectrum.md`; gRPC to a Container: `containers.md`. → `workers/runtime-apis/handlers/connect/`
 - `ctx.waitUntil(p)` — background work after the response (counts against CPU) ·
   `ctx.passThroughOnException()` — fall back to origin on error.
 - Web-standard APIs: `fetch`, `Request`/`Response`, `URL`, `Headers`, Streams, `crypto.subtle` — post-quantum
@@ -78,6 +82,8 @@
 - `ctx.exports.MyWorkflow.create({ params })` calls a Workflow declared in `exports` — no `workflows`
   binding needed (2026-09-27); shares instances with a same-`name` binding. Local-dev minimum versions:
   `developers.cloudflare.com/workflows/build/workers-api/`.
+- **`request.cf.tlsClientKeyExchangeGroup`** (2026-12-15): TLS group the *client→Cloudflare* connection used — `"X25519MLKEM768"` = hybrid post-quantum; `"X25519"`/`"P-256"` classical;
+  `"UNK"` (not proof of classical), `"NONE"` (no named group), absent without TLS metadata. A Worker can't upgrade the connection (handshake is done; enforce in zone TLS settings). → `workers/examples/post-quantum-tls-notice/`
 - `fetch()` subrequests support **`cf.vary`** — key the edge cache by request headers (e.g. `Accept`,
   `Accept-Language`); takes precedence over Cache Rules Vary for that subrequest. Cross-zone subrequests arrive with
   `CF-Connecting-IP` = `2a06:98c0:3600::103`; BYOIP destinations follow this too and keep the `CF-Worker` header and the cf.worker.upstream_zone field (2026-10-30).
@@ -105,6 +111,16 @@
   (+ `--namespace-id` `--actor-id` for a Durable Object); API `POST .../workers/$WORKER_ID/previews/$PREVIEW_ID/deployments/$DEPLOYMENT_ID/profile`
   (`latest` allowed; body `duration_ms`, `profile_type`; token **Workers Scripts Read** or **Content Read-Only**). DO on a Preview: 64-char Instance ID.
 - `Workers Builds`: pin npm/Yarn/pnpm/Bun via the exact-version `packageManager` field in `package.json` (`engines.npm` is ignored; `build-image/`); builds + logs kept **90 days**; the GitHub repo picker lists only accounts/repos **you** can access on GitHub (2026-11-10; one-time app authorization per person, separate from installing the app) (`limits-and-pricing/`). Images reject the compromised eMudhra CAs (2026-10-23): `BUN_VERSION` must be ≥1.4.4; custom `SSL_CERT_FILE`/`PIP_CERT` must not trust them (build-image page, "Trusted certificates").
+
+## Federated credentials — beta (changelog, 2026-12-16; `workers/configuration/federated-credentials/`)
+- **`federated_credentials`** (AWS `"aws"`, Google Cloud `"gcp"`, `"anthropic"`, `"openai"`): `env.X.fetch(url)` — Cloudflare signs a 5-min OIDC JWT, exchanges it and attaches the credential **outside Worker memory**; no stored keys.
+  AWS takes `role_arn` + `region` (`env.X.handle()` for AWS SDK v3); `cf`: `bindings.federatedCredential({...})`. HTTPS only, per-provider host allowlist, no custom ports/redirects, credential-minting endpoints blocked
+  (AWS `sts*`; GCP `sts`/`iamcredentials`/`oauth2` hosts; Anthropic `/v1/oauth`, `/v1/organizations`; OpenAI `/v1/organization` and client-secret endpoints).
+- **`oidc_tokens`** (`audience`, `alg` `ES256` default / `RS256`): `env.X.getToken()` returns the 5-min JWT *to your code* — Azure, Vault, Kubernetes, your own APIs. Isolate it in a gateway Worker behind a Service binding.
+- **Security split:** issuers differ — `https://oidc.cloudflare.com/accounts/<ACCOUNT_ID>/federated` vs `.../accounts/<ACCOUNT_ID>`. Trust **only `/federated`** for the built-ins, or anyone who can deploy can add `oidc_tokens` and extract credentials.
+  Match `sub` (`worker:<WORKER_ID>`) exactly — a prefix also matches Previews (`...:preview:<PREVIEW_ID>`; claim `execution`).
+- **Limits:** no local signer (test on a Preview with its own trust, or fake the binding); `wrangler dev --remote` rejects both; no remote-binding support (Wrangler 4.173.1); no **Version URLs**; not in Workers for Platforms
+  dispatch namespaces; declare per environment and under `previews`. Deleting and recreating a Worker changes its ID. Errors: `fetch()` throws a stable code (`<provider>_host_not_allowed`, `<provider>_unavailable`); provider 4xx/5xx come back as `Response`.
 
 ## Putting a Worker behind Access (sign-in) — 2026-08-14
 Require sign-in before a request reaches your Worker, without writing auth code. Needs **Zero Trust
@@ -177,7 +193,7 @@ Business **200 MB**, Enterprise **up to 5 GB** self-serve from the zone's Networ
 - Deep-dive: live docs `developers.cloudflare.com/workers/` (canonical, fetch as Markdown). Official `cloudflare` skill `references/workers/` is an optional extra **if installed**.
 - Agents/MCP/durable workflows → `cloudflare:agents-sdk`, `cloudflare:build-mcp`. Wrangler depth → `cloudflare:wrangler`. Best practices → `cloudflare:workers-best-practices`.
 - Observability: OTLP export of logs/traces → `developers.cloudflare.com/workers/observability/opentelemetry-export/`
-  (page renamed 2026-10; the old *exporting-opentelemetry-data* slug is retired). Custom spans (`tracing` from `cloudflare:workers`) also have `span.spanContext()` (trace/span IDs), `setStatus()` (exported only, not in the dashboard) and `updateName()`.
+  (page renamed 2026-10; the old *exporting-opentelemetry-data* slug is retired). Synchronous Durable Object storage calls (`ctx.storage.sql`, `ctx.storage.kv`) **emit no spans** (2026-12-16) — wrap them in a custom span. The **Metrics** tab now has Runtime (startup time, cold starts, GC), Location health and SQL-API custom panels (`workers/observability/metrics-and-analytics/`). Custom spans (`tracing` from `cloudflare:workers`) also have `span.spanContext()` (trace/span IDs), `setStatus()` (exported only, not in the dashboard) and `updateName()`.
   **Profiling in production** (CPU or Heap/allocation flamegraphs of deployed Workers & DOs, 1–50 s capture on live traffic): dashboard → Worker → Observability → *Flamegraph*, or `cf workers versions profile`; on Wrangler <4.150.0 set `upload_source_maps` to true first → `developers.cloudflare.com/workers/observability/profiling-in-production/`
 - **Integration test server** (`workers/testing/test-server/`, 2026-12-02): run your Workers from any Node test runner (Vitest in the docs).
   `cf` projects: `@cloudflare/test-server` (**experimental**, API may change in minor versions) runs the Build Output of `cf build` (build before every run — `"test": "cf build && vitest run"`);

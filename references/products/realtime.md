@@ -2,6 +2,7 @@
 
 > Build real-time audio, video, and data apps on WebRTC over Cloudflare's edge. Three layers:
 > **RealtimeKit** (managed SDK + UI), **SFU** (raw media-routing server), **TURN** (NAT-traversal relay).
+> Phone calls can join via native **SIP dial-in** (beta, SFU and RealtimeKit).
 > Lowest-latency interactive media — distinct from Stream (VOD/broadcast) and MoQ (live transport).
 
 ## Contents
@@ -9,6 +10,7 @@
 - The three products (pick one)
 - Config & credentials
 - Key API / access patterns
+- SIP dial-in (beta)
 - Gotchas
 - Pricing & limits
 - Going deeper
@@ -67,7 +69,10 @@
 ## Config & credentials
 No Worker binding — Realtime is a backend HTTPS API. Keep secrets server-side; mint short-lived
 client creds. Create an **SFU app** (dashboard **Realtime > Serverless SFU** at `/:account/realtime/sfu`,
-or API) → **App ID** + **App Secret**. For TURN, create a **TURN key** — dashboard **Realtime > TURN Server** (`/:account/realtime/turn`), CLI `cf realtime turn keys create --name <n>`, or API `POST /accounts/{id}/calls/turn_keys` (token: `Realtime Admin`, `Realtime` or `Calls Write`) — returns `uid` (**Key ID**) + `secret` (**API token**); `realtime/turn/generate-credentials/`.
+or API) → **App ID** + **App Secret**. For TURN, create a **TURN key** — dashboard **Realtime > TURN Server** (`/:account/realtime/turn`), CLI `cf realtime turn keys create --name <n>`, or API `POST /accounts/{id}/calls/turn_keys` (the docs label it deprecated; token: `Realtime Admin`, `Realtime` or `Calls Write`) — returns `uid` (**Key ID**) + `secret` (shown only at creation).
+- New secrets start with `k1`: Cloudflare can verify them directly if the key lookup fails, and responses may `Set-Cookie`. Send that cookie back to skip the lookup at high request rates (still send the secret; credentials are fresh each time; never forward the cookie to clients). Workers `fetch()` stores no cookies: keep it in a module variable and set `Cookie` yourself.
+- Old 64-character hex secrets keep working without either; a secret can't be changed, so create a new key, switch ID + secret together, delete the old one after its credentials expire.
+- Credential issuance has no defined limit: start at 500/s, scale linearly, use >50% of what you issue. Docs: `realtime/turn/generate-credentials/`.
 ```jsonc
 // wrangler.jsonc — store as vars/secrets, then call the API with fetch()
 {
@@ -105,19 +110,66 @@ or API) → **App ID** + **App Secret**. For TURN, create a **TURN key** — das
 ```bash
 curl https://rtc.live.cloudflare.com/v1/turn/keys/$KEY_ID/credentials/generate-ice-servers \
   -H "Authorization: Bearer $TURN_KEY_API_TOKEN" -d '{"ttl": 86400}'
-# → { iceServers: [...] } — pass to new RTCPeerConnection({ iceServers }); revoke via .../revoke
+# → { iceServers: [...] } — pass to new RTCPeerConnection({ iceServers })
+# ttl 60–172800 s (default 86400); revoke: POST .../turn/keys/$KEY_ID/credentials/$USERNAME/revoke
+# optional "customIdentifier" (≤64 chars, no PII) tags usage; `username` is opaque, up to 126 chars
 # older `credentials/generate` returns iceServers as ONE object (pass `[response.iceServers]`); new code should use generate-ice-servers
 ```
 **RealtimeKit** — `npm i @cloudflare/realtimekit-react @cloudflare/realtimekit-react-ui`
 (also web-components / Angular / Flutter / mobile); backend mints meeting + participant auth tokens.
+
+## SIP dial-in (beta)
+Point a number at Cloudflare from any SIP provider/PBX (Twilio, Telnyx…); no SIP gateway of your own.
+**Inbound only**: no outbound calls, phone registration or number provisioning; no DTMF to your backend
+(`INFO`) and no transfer (`REFER`) → `405`.
+
+**Provider requirements** (`realtime/sfu/features/sip/providers/`):
+- SIP digest auth on the retried `INVITE`; TLS over TCP to `sip.rtc.live.cloudflare.com` (Anycast).
+- **No SRTP**: audio is plain, unencrypted RTP/UDP. One `sendrecv` audio stream, no video, G.711 PCMA (8)
+  or PCMU (0) at 8 kHz, public IPv4 media endpoint; keep the same UDP source port all call.
+- Twilio: **Programmable Voice** with a TwiML Bin, paid account (Elastic SIP Trunking credential lists
+  authenticate calls *to Twilio*, so they don't fit). Telnyx: TeXML Bin. Both: `sip:` + `;transport=tls`
+  instead of `sips:`. Plivo outbound can fail TLS by sending the wrong SNI.
+
+**RealtimeKit** (no webhooks): set `enable_sip: true` on create or `PATCH` (`PUT` ignores it), or
+`cf realtime kit meetings create <APP_ID> --title "…" --enable-sip`. Route the number to
+`data.sip.sip_uri` with `data.sip.username`/`password` (keep these out of clients and logs). Callers
+join only an **active session** (else SIP `480`) and **skip the waiting room** (gate with a PIN at the
+provider). Each hears up to 32 tracks, no screen-share audio; dropped after 60 s with no other
+participant (phone callers, recorders, livestreamers, waiting room don't count). Disabling deletes
+address + credentials; live calls stay.
+
+**SFU** (your backend decides; base `https://rtc.live.cloudflare.com/v1/apps/{appId}/sip`, `Bearer <App Secret>`):
+| Call | Notes |
+|---|---|
+| `POST /configs` | `name`, `webhook.url` (HTTPS), `webhook.signingSecret` (64 lowercase hex, yours). Returns `sipUri`, `username`, one-time `password`. On timeout/`504`, list before retrying |
+| `GET`/`PATCH`/`DELETE /configs/{sipConfigId}` | patching the webhook needs `url` **and** `signingSecret` |
+| `POST /configs/{id}/rotate-credentials` | `previousSecretTtlSeconds` 0–604800; end early: `DELETE …/previous-credentials` |
+| `GET /calls/{callId}` | status, `callsIngress`, `terminatedReason`; timestamps are **strings** here |
+| `POST /calls/{callId}/accept` | `{}` or `initialMixConfig.inputs: [{sessionId, trackName}]` |
+| `POST /calls/{callId}/reject` · `/terminate` | `{statusCode: 400–699, reason}` · `{reason}` |
+| `POST /calls/{callId}/mix` | `{requestId, mixConfig}` **replaces** the whole mix (≤32 tracks; `[]` = silence) |
+
+- Subscribe to the caller via `callsIngress` (normal `tracks/new` with `location: "remote"`); never mix it
+  back to the caller. Append `;destination=<v>` to `sipUri` to route by room (validate it).
+- **Webhooks** `sip.incoming_call`, `sip.call_connected`, `sip.call_ended`: return `204` (does **not**
+  answer the phone), dedupe by `id`. 3 attempts in 20 s, 5 s each; other `4xx`/`3xx` stop delivery.
+- **Verify**: `Webhook-Signature: v1=<hex>` = HMAC-SHA256 of `<Webhook-Id>.<Webhook-Timestamp>.<raw body>`,
+  key = the secret **as UTF-8 text** (don't hex-decode it); reject timestamps >5 min off. In-flight calls
+  keep the old URL/secret after an update.
+- **Limits**: 10 addresses per app (`maxConfigsPerApp`), 30 s to accept/reject, `ACK` within 32 s or
+  `ack_timeout`, JSON body ≤256 KiB.
+- **Beta gotchas**: phone may stay connected after terminate (check the provider); the WebSocket adapter
+  can't turn SIP (G.711) audio into PCM; service updates can drop calls. No SIP price is listed on the
+  SFU or RealtimeKit pricing pages (not stated, not "free").
 
 ## Gotchas
 - **SFU is not a presence protocol** — it only knows tracks. Persist who's in a "room" + their track
   IDs yourself (Durable Objects are the canonical store).
 - **Track timeout: 30s** of no media packets → track is GC'd. Reconnect window is also ~30s.
 - **Renegotiate** any time you add/remove tracks — push the SDP answer back via the renegotiate call.
-- **Session must be `connected`** before track ops (blocks ≤5s, then times out).
-- **TURN port 53** is blocked by browsers — filter it out without trickle ICE to avoid a timeout wait.
+- **Wait for the PeerConnection to connect** before operations that need an established transport.
+- **Don't rely only on `53/udp`** (alternate STUN/TURN port): ISPs and browsers can block it.
 - TURN credentials are short-lived: refresh mid-call via `RTCPeerConnection.setConfiguration()`.
 - App Secret / TURN key are long-term secrets — never ship to the client; only mint scoped creds.
 - **RealtimeKit keeps artifacts 7 days** (composite/track recordings, transcripts, chat without
@@ -130,7 +182,7 @@ curl https://rtc.live.cloudflare.com/v1/turn/keys/$KEY_ID/credentials/generate-i
 > ⚠️ Pricing changes — verify on the live pages (`developers.cloudflare.com/realtime/sfu/platform/pricing/`,
 > `.../realtimekit/platform/pricing/`) before quoting.
 
-**Cost drivers** (as of 2026-06):
+**Cost drivers**:
 - **SFU & TURN: $0.05 / GB** egress (Cloudflare → client). Push-to-Cloudflare is free.
   **Free tier: first 1,000 GB/mo shared** across SFU + TURN (one line item, not two). TURN↔SFU/Stream
   traffic isn't double-charged. TURN is **free** when used with Cloudflare SFU.
@@ -151,9 +203,9 @@ A removed participant's token still opens the Whiteboard until it expires. Docs:
 Cloudflare API limit), Recording APIs 1,000 req/50 s; per-participant SDK ops — KV writes and
 `broadcastMessage()` 5/s, `sendTextMessage()` 180/min, image/file messages 20/min.
 
-**SFU limits:** 50 API calls/s per **session** (no per-app limit) · ≤64 tracks per API call · unlimited
-tracks/session (bandwidth-bound) · track inactivity timeout 30s · DataChannel `waitForAck` window
-**30s** (a historical "15s" was removed — unsourceable in the current docs). Codecs:
+**SFU limits:** 50 API calls/s per **session** (not per app) · ≤64 tracks added per API call · no fixed cap on
+tracks/session · track inactivity timeout 30s · DataChannel `waitForAck` window
+**30s**. Codecs:
 H264/H265/VP8/VP9/AV1 video, Opus/G.711 audio.
 
 ## Going deeper
@@ -161,6 +213,7 @@ H264/H265/VP8/VP9/AV1 video, Opus/G.711 audio.
   `references/realtimekit/`, `references/realtime-sfu/`, `references/turn/`
   (each has `api.md` · `configuration.md` · `patterns.md` · `gotchas.md`).
 - RealtimeKit SDK reference (UI Kit, Core SDK `rtkclient` etc.): `realtime/realtimekit/humans/`.
+- SIP: `realtime/sfu/features/sip/`, `realtime/realtimekit/sip-dial-in/`, troubleshooting `realtime/sfu/observability/sip/`.
 - SFU full HTTPS API, DataChannels, simulcast, media-transport adapters: `developers.cloudflare.com/realtime/sfu/`.
 - Demos: Orange Meets (`github.com/cloudflare/orange`), echo example, `realtimekit-web-examples`.
 - Stream (VOD/live broadcast) → `stream.md`; live media transport → `moq.md`.

@@ -114,6 +114,12 @@ Each phase is a separate ruleset (entrypoint) per zone — you cannot mix phases
   (deprecated) → **custom rules → rate limiting → managed rules**.
 - **`skip`** action bypasses later evaluation: `ruleset: 'current'` skips the rest of *this*
   ruleset; `phases: [...]` skips whole downstream phases (e.g. allowlist an IP past managed rules).
+- **Custom *Block* response** (custom + rate limiting rules; **Pro and above**): `action_parameters.response` = `status_code` (400–499),
+  `content`, `content_type`. Body cap: **2 KB** on the custom-rule dashboard page, **30 KB** on the rate limiting parameters page. Rate limiting default status is `429`, custom rules `403`.
+- **Response headers on *Block*** (2026-12-22; **API only**): `response.headers` = `[{"name","value"}]` or `{"name","expression"}` (string expression; Response Header
+  Transform functions + the rule type's fields for your plan), **≤30**, added in order; literal `value` ≤4,096 chars (stated on the rate limiting page). Cannot set `Content-Type`,
+  `Cache-Control`, `Expires`, `Referrer-Policy`, `X-Frame-Options`, `Content-Encoding`, `Retry-After`, or `cf-*`/`x-cf-*` and other Transform-protected headers.
+  Pages: `waf/custom-rules/create-api/#example-c`, `waf/rate-limiting-rules/parameters/#response-headers-for-block-action`. Custom error rules have their own → `rules.md`.
 - **Overrides**: tune a managed ruleset without forking — whole-ruleset action (e.g. `log`), per-category, or per-rule ID.
 
 ## Use cases (custom rules; `waf/custom-rules/use-cases/`)

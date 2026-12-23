@@ -56,6 +56,14 @@ Standard analytics SQL: `SELECT`, `JOIN` (inner/left/right/full/cross), CTEs, wi
 
 Data types: `integer`, `float`, `string`, `boolean`, `timestamp` (RFC3339), `date`, `struct`, `array` (1-indexed), `map`.
 
+### Automatic table statistics (warehouse setting, 2026-12-15)
+
+`SET stats.enabled = true;` lets the planner estimate row counts (helps large multi-table joins, less memory). Default
+`false`; persists and applies to **everyone querying that warehouse**; `SHOW stats.enabled;` / `RESET stats.enabled;`.
+Needs compaction enabled in Basin Catalog. Stats generation is currently limited to 100GB per table snapshot; append-only
+tables are fully scanned the first time then only changed files, tables with updates/deletes are fully rescanned each time.
+No extra Basin SQL charge; R2 request charges apply. (Changelog-only: TPC-DS SF1000 average 1.34×, up to 11.5×.)
+
 ### Interoperability
 
 Any engine that supports Apache Iceberg can read Basin Catalog tables directly (Spark, Trino, DuckDB, StarRocks, PyIceberg, Snowflake). Basin SQL is one reader among many; the storage layer is open.

@@ -24,7 +24,6 @@
 - `PATCH /accounts/{account_id}/resource-library/applications/{id}` — Update application  · required: account_id, id  · body: (no required fields)
 - `DELETE /accounts/{account_id}/resource-library/applications/{id}` — Delete application  · required: account_id, id
 - `GET /accounts/{account_id}/resource-library/applications/{id}/references` — Get application references  · required: account_id, id
-- `PUT /accounts/{account_id}/resource-library/applications/{id}/tags` — Set application tags  · required: account_id, id  · body: tags:object
 - `GET /accounts/{account_id}/resource-library/categories` — List application categories  · required: account_id
 - `GET /accounts/{account_id}/resource-library/categories/{id}` — Get application category  · required: account_id, id
 - `GET /accounts/{account_id}/scim/v2/ResourceTypes` — List SCIM Resource Types  · required: account_id
@@ -54,6 +53,7 @@
 - `DELETE /accounts/{account_id}/tags` — Delete tags from an account-level resource  · required: account_id, resource_id, resource_type
 - `GET /accounts/{account_id}/tags/keys` — List tag keys  · required: account_id
 - `GET /accounts/{account_id}/tags/resources` — List tagged resources  · required: account_id
+- `GET /accounts/{account_id}/tags/suggestions` — Get tag suggestions  · required: account_id, kind, q
 - `GET /accounts/{account_id}/tags/summary` — List tag key summary  · required: account_id
 - `GET /accounts/{account_id}/tags/values/{tag_key}` — List tag values  · required: account_id, tag_key
 - `GET /organizations/{organization_id}/shares` — List organization shares  · required: organization_id

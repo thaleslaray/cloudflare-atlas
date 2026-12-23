@@ -28,14 +28,26 @@ The whole product is "point your existing client at the gateway." Entry shapes:
   "Authentication cannot be disabled once enabled."). Existing gateways with auth off keep working; turn on
   in Settings or `{"authentication": true}`. Unauthenticated HTTP calls to a new gateway fail (missing
   authorization): REST API → `Authorization: Bearer <CF token>`; `gateway.ai.cloudflare.com` endpoints →
-  `cf-aig-authorization`; Workers bindings are pre-authenticated. Tokens (`AI Gateway Run`) are account-scoped,
-  not per-gateway. → `ai-gateway/configuration/authentication/`
+  `cf-aig-authorization`; Workers bindings are pre-authenticated. → `ai-gateway/configuration/authentication/`
+- **Gateway-scoped tokens (2026-12-18).** Account-wide `AI Gateway Run`/`Read`/`Edit` tokens work on **every** gateway
+  (and can spend every gateway's stored BYOK keys). Scope one with **account-owned tokens only**: **Specified AI Gateways** →
+  `Individual AI Gateway Run` (inference), `Read` (settings, logs incl. bodies, provider keys), `Write` (view/edit/delete) —
+  no overlap, so run + manage needs Run **and** Write. Works on provider-native, REST (name the gateway in
+  `cf-aig-gateway-id`; no fallback to `default`) and the AI Gateway API; **cannot** create gateways, see account analytics
+  or billing, use `/ai/run/proxy` or web search; no Secrets Store access. The token names the gateway's `internal_id`
+  (never reused): recreating a gateway with the same ID doesn't restore access. Shortcut: gateway **Settings** →
+  **Create token for this gateway**. → `.../authentication/#scope-a-token-to-specific-gateways`
 - **REST API (preferred for single-model calls)** — base `https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai`,
-  auth = Cloudflare API token with **Account → Workers AI → Read** (an AI-Gateway-only token returns `401`
-  code `10000`). Endpoints: `/ai/run` (any model/modality), `/ai/v1/chat/completions`, `/ai/v1/responses`,
+  auth = `Authorization: Bearer <CF API token>` with **Workers AI Read** (all `/ai/*`, with or without a gateway)
+  **or** `AI Gateway Run` / `Individual AI Gateway Run` (`/ai/run`, `/ai/run/{model}`, `/ai/v1/*`, only when the request
+  names a gateway in `cf-aig-gateway-id`; otherwise, and on `/ai/run/proxy` and web search, `401` code `10000`). Endpoints: `/ai/run` (any model/modality), `/ai/v1/chat/completions`, `/ai/v1/responses`,
   `/ai/v1/messages` (Anthropic schema, **no `@cf/` models**). Third-party ids are `author/model`; `@cf/`
   models over REST also need `cf-aig-gateway-id`. Point the OpenAI SDK's `baseURL` at `…/ai/v1` with the
   Cloudflare token as `apiKey` — no provider key needed (billed via Unified Billing).
+- **REST on a custom domain (2026-12-15)** — `https://ai.example.com/run`, `/v1/chat/completions`, `/v1/responses`,
+  `/v1/messages` (no `/client/v4/accounts/{id}/ai` prefix, no account ID, no `cf-aig-gateway-id`); same bodies and model
+  names; point OpenAI/Anthropic SDKs at `…/v1`. Provider-native and `compat` routes also work there.
+  → `ai-gateway/configuration/custom-domains/`
 - **Unified / OpenAI-compatible** — `…/{gateway_id}/compat/chat/completions`, `model: "{provider}/{model}"`,
   `cf-aig-authorization: Bearer <token>` on authenticated gateways. **Deprecated for standard single-model
   chat completions** (still works for existing integrations).

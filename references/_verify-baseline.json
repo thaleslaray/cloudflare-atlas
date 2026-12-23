@@ -6,23 +6,19 @@
  "agent-readiness": [],
  "agent-setup": [],
  "agents": [
-  "0.26",
   "0.34",
-  "0.37",
-  "1.10",
-  "HookTask",
-  "RecurringDurableObjectAlarmWarning",
-  "RunEndTask",
   "auth_url: null",
+  "chat_submission",
+  "chat_turn",
   "delivered|duplicate|invalid|closed|not_found",
+  "gen_ai.tool.type",
   "harnesses/container/",
   "migrate-to-1.x",
   "no_output",
-  "peerDependencies",
+  "storeTools",
+  "think_start",
   "tts_error",
-  "turnmetrics",
-  "~1.9.0",
-  "~1.9.0 || ~1.10.0"
+  "turnmetrics"
  ],
  "ai": [
   "bria/fibo-edit-1.5",
@@ -45,7 +41,9 @@
   "pages/ai-search/concepts/how-ai-search-works/",
   "pages/ai-search/configuration/retrieval/"
  ],
- "analytics": [],
+ "analytics": [
+  "cf sql datasets --account-tag"
+ ],
  "api-shield": [
   "1 MB",
   "Auth Posture",
@@ -57,16 +55,10 @@
   "argo_smart_routing: true"
  ],
  "artifacts": [
-  "/namespaces/$NS",
-  "DELETE /namespaces/:ns/tokens/:id",
-  "GET /namespaces/:ns",
-  "GET /repos/:name/tokens",
-  "GET/DELETE /namespaces/:ns/repos/:name",
-  "POST /namespaces/:ns/tokens",
-  "POST /repos/:name/fork",
-  "POST /repos/:name/import",
-  "POST/GET /namespaces",
-  "POST/GET /namespaces/:ns/repos"
+  "DELETE /:ns",
+  "DELETE /:ns/tokens/:id",
+  "GET /:ns/repos",
+  "POST /:ns/tokens"
  ],
  "automatic-platform-optimization": [
   "Bypass Cache Rule",
@@ -80,6 +72,7 @@
   "config.credentials"
  ],
  "basin-sql": [
+  "1.34",
   "1.55",
   "10.5",
   "17.6",
@@ -117,19 +110,27 @@
  "cache": [
   "2 TB",
   "Cache-Control: private|no-store|no-cache|max-age=0",
+  "changelog/post/2026-12-16-cache-reserve-storage-pricing/",
   "pages/cache/concepts/cache-control/",
   "pages/cache/how-to/cache-rules/",
   "pages/workers/runtime-apis/cache/",
   "per-data-center"
  ],
  "cf": [
+  "--account-tag",
   "--bundler",
+  "--include-attributes",
+  "--include-custom-attributes",
+  "--scope-account",
+  "--scope-zone",
+  "/analytics/sql*",
   "1.0.0-rc.1",
   "1.0.0-rc.5",
   "16 KiB",
   "2026-07-28",
   "bulk-apply",
   "cf deploy --no-provision",
+  "cf durable-objects export --worker W --class C --name N",
   "cf o11y telemetry live-tail"
  ],
  "china-network": [
@@ -138,7 +139,9 @@
   "Great Firewall"
  ],
  "client-side-security": [],
- "cloudflare-challenges": [],
+ "cloudflare-challenges": [
+  "cloudflare-challenges/precursor/#visibility-in-security-analytics"
+ ],
  "cloudflare-for-platforms": [
   "; \u2264256 chars. Otherwise create fails with",
   "Customer adds CNAME",
@@ -146,7 +149,6 @@
   "metadata.bindings"
  ],
  "containers": [
-  "DO storage",
   "container-class/",
   "platform-details/limits/"
  ],
@@ -174,7 +176,9 @@
   "*.ns.cloudflare.com"
  ],
  "durable-objects": [
+  "--jurisdiction eu|us|fedramp",
   "Mandatory for new namespaces",
+  "cf durable-objects export --worker W --class C --name lobby",
   "compatibility_date \u2265 2024-04-03"
  ],
  "dynamic-workers": [
@@ -193,10 +197,12 @@
   "account_api_tokens:create"
  ],
  "google-tag-gateway": [
+  "\"disable_google_tag_gateway\": true",
   "Google Ads",
   "Serve Google",
   "gtag.js",
-  "gtm.js"
+  "gtm.js",
+  "measurementId"
  ],
  "health-checks": [
   "Pro or higher",
@@ -239,7 +245,6 @@
   "43 %",
   "49 %",
   "71 %",
-  "Time Series",
   "k2ConsumeAdaptiveGroups",
   "k2ProduceAdaptiveGroups",
   "k2StorageAdaptiveGroups",
@@ -289,9 +294,7 @@
  "notifications": [
   "Alerting v3",
   "Alerting v3 API",
-  "Certificate Transparency Monitoring",
-  "Editing PagerDuty",
-  "Transparency Monitorin"
+  "Editing PagerDuty"
  ],
  "observability": [],
  "ohttp": [
@@ -350,7 +353,10 @@
   "pedersen-bls-chained",
   "schemeID"
  ],
- "realtime": [],
+ "realtime": [
+  "No SRTP",
+  "enable_sip: true"
+ ],
  "reference-architecture": [],
  "registrar": [
   ".com.br",
@@ -365,9 +371,15 @@
  ],
  "resource-tagging": [],
  "rules": [
-  "Oracle Cloud Object"
+  "Oracle Cloud Object",
+  "Response phases only",
+  "action_parameters.headers",
+  "x-cf-*"
  ],
- "ruleset-engine": [],
+ "ruleset-engine": [
+  "action_parameters.headers",
+  "action_parameters.response.headers"
+ ],
  "sandbox": [
   "apt-get install git"
  ],
@@ -383,8 +395,14 @@
   "cf security-insights state update --scans-enabled",
   "security-center/get-started"
  ],
- "smart-shield": [],
- "spectrum": [],
+ "smart-shield": [
+  "changelog/post/2026-12-16-cache-reserve-storage-pricing/"
+ ],
+ "spectrum": [
+  "UDP never terminates TLS",
+  "proxy_protocol: \"off\"",
+  "traffic_type: direct"
+ ],
  "speed": [
   "cache-eligible",
   "nonce-*",
@@ -412,25 +430,36 @@
   "unit.id"
  ],
  "terraform": [
+  "-a/--account",
+  "-e/--email",
+  "-k/--key",
+  "-t/--token",
+  "-z/--zone",
   "3500",
+  "4.52",
   "5.16",
+  "5.18",
+  "5.19",
+  "5.30",
+  "CLOUDFLARE_RPS",
+  "CLOUDFLARE_V5_RPS",
   "Declarative IaC",
-  "TF_LOG=DEBUG",
   "adaptive_routing",
-  "api_client_logging",
   "api_user_service_key",
   "cloudflare_access_*",
   "cloudflare_pages_project",
+  "cloudflare_record",
   "cloudflare_worker_script",
   "cloudflare_zero_trust_*",
   "deployment_configs",
   "random_steering",
-  "tf-migrate migrate --source-version v4 --target-version v5",
-  "workers_*"
+  "rule_settings",
+  "secret_text_binding",
+  "terraform plan -detailed-exitcode",
+  "turnstile_widget",
+  "zero_trust_gateway_policy"
  ],
  "think": [
-  "0.26",
-  "0.37",
   "chat_interaction",
   "chat_submission",
   "chat_turn",
@@ -445,6 +474,7 @@
  ],
  "tunnel": [
   "Bot Mgmt",
+  "api.cftunnel.com:443",
   "cloudflared tunnel ingress rule https://app.example.com",
   "cloudflared tunnel route ip add 10.0.0.0/8 my-tunnel",
   "originRequest.noTLSVerify: true"
@@ -464,6 +494,8 @@
   "dashboard-only"
  ],
  "waf": [
+  "Pro and above",
+  "action_parameters.response",
   "cf.appsec.request.failed_detections",
   "llm_prompt_custom_topic",
   "llm_prompt_injection",
@@ -472,7 +504,8 @@
   "waf_content_scan",
   "waf_credential_check",
   "waf_score",
-  "waf_signature"
+  "waf_signature",
+  "x-cf-*"
  ],
  "waiting-room": [
   "?force_queue"
@@ -497,20 +530,22 @@
   "--cluster-addr",
   "4.160",
   "50000 ms",
-  "@cloudflare/vite-plugin@beta",
   "AWS_ACCESS_KEY_ID",
   "AWS_ENDPOINT_URL",
   "AWS_SECRET_ACCESS_KEY",
+  "No outbound UDP",
   "WORKERD_CLUSTER_BUCKET=s3://BUCKET/PREFIX",
   "WORKERD_CLUSTER_KEY",
   "config.capnp",
   "docker.io/cloudflare/workerd",
-  "npx cf migrate ../worker/wrangler.jsonc --bundler vite --no-install --force",
   "npx workerd serve ."
  ],
  "workers-ai": [
   "66 %",
-  "llama-3.2-1b/3b-instruct"
+  "bytedance/stable-diffusion-xl-lightning",
+  "openai/whisper-tiny-en",
+  "runwayml/stable-diffusion-v1-5-inpainting",
+  "stabilityai/stable-diffusion-xl-base-1.0"
  ],
  "workers-vpc": [
   ". CA, client cert, or both. API upload:",

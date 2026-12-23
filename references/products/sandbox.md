@@ -128,7 +128,7 @@ after. Coding-agent skill for 0.x docs: `sandbox-stable`.
 - After the switch: pending 0.12 alarms call your `alarm()` once; `schedule()` callbacks never run;
   open WebSockets go silent without a close frame. Old app bills until `wrangler containers delete`.
 - Grep inventory + per-API map: `sandbox/sdk/migrate/`, `sandbox/sdk/migrate/api-map/`. 0.x only: each
-  HTTP-transport call is a subrequest (Free 50 / Paid 1,000); `SANDBOX_TRANSPORT` `rpc` multiplexes them.
+  HTTP-transport call is a subrequest (Free 50 / Paid 10,000 by default, configurable); `SANDBOX_TRANSPORT` `rpc` multiplexes them.
 
 ## Gotchas
 - `cloudflare/debian-trixie` is a bare base (its default command exits at once → `sleep infinity`): add tools in your own
@@ -144,8 +144,9 @@ after. Coding-agent skill for 0.x docs: `sandbox-stable`.
 > No standalone price — billed as Containers + Workers + Durable Objects (+ Workers Logs if on).
 > Verify on the live pricing pages before quoting (`developers.cloudflare.com/containers/platform/pricing/`).
 - Plan: **Workers Paid**. Drivers: container vCPU, memory, disk, egress; Worker requests; DO usage.
-- Instance types: lite (1/16 vCPU, 256 MiB, 2 GB disk) up to standard-4 (4 vCPU, 12 GiB, 20 GB);
-  custom (`durable_object` policy) min 1/16 vCPU (`0.0625`), 256 MiB, 2 GB (`2000` MB), max = account limits
+- Predefined instance types: lite (1/16 vCPU, 256 MiB, 2 GB disk) up to standard-4 (4 vCPU, 12 GiB, 20 GB);
+  custom (`durable_object` policy) min 1/16 vCPU (`0.0625`), 256 MiB, 2 GB (`2000` MB), max = account limits,
+  **8 vCPU, 24 GiB, 40 GB per instance** (doubled 2026-12-21); image size ≤ instance disk
   (`start()` fields `vcpu`/`memoryMib`/`diskMb`); maximums are defaults and can be raised (Sandbox defers to the Containers limits page).
 - Snapshots: max 20 GB, retained 30 days from creation or most recent restore.
 

@@ -18,8 +18,8 @@
 ## Name: Browser Run vs Browser Rendering
 **Same product.** "Browser Run" is the current name; "Browser Rendering" is the old name (and what
 the *official `cloudflare` skill's* `references/browser-rendering/` covers). The rename is cosmetic
-but the legacy name persists in: the REST path (`/browser-rendering/...`; the live Quick Actions pages now
-show `/browser-run/...`) and the SDK namespace (`client.browserRendering`). The API token permission is now
+but the legacy name persists in the SDK namespace (`client.browserRendering`) and in the old REST path: use
+`/accounts/<id>/browser-run/...`; the API spec (2026-12-23) marks `/browser-rendering/...` deprecated. The API token permission is now
 `Browser Run - Edit`. Treat docs/skill content
 labeled "browser-rendering" as authoritative for this product.
 
@@ -38,7 +38,7 @@ labeled "browser-rendering" as authoritative for this product.
    `links`, `scrape` (HTML elements), `json` (AI structured extraction via prompt; uses Workers AI),
    `snapshot` (several of these formats in ONE call, 2026-11-19 — see below),
    `crawl` (async multi-page; per-URL `outcome` e.g. `robots_disallowed`/`timeout`/`page_error`, job-level `robots[]` state
-   for ≤50 origins — `browser-run/quick-actions/crawl-endpoint/`). Billed for **browser hours only**. Cloudflare manages session lifecycle.
+   for ≤50 origins — `browser-run/quick-actions/crawl-endpoint/`; own-zone speed-up below). Billed for **browser hours only**. Cloudflare manages session lifecycle.
 2. **Browser Sessions** — full scripted browser control via **Puppeteer**, **Playwright**, **CDP**
    (WebSocket, drive from anywhere — local/CI/external), **Stagehand** (AI finds elements by
    intent, not selectors), or **Custom scripts** (`/script`, 2026-11-20 — submit code over HTTP, below).
@@ -53,7 +53,7 @@ labeled "browser-rendering" as authoritative for this product.
 ```
 - **Quick Actions via binding:** `env.MYBROWSER.quickAction("screenshot", { url })` →
   requires `compatibility_date` ≥ `2026-03-24`.
-- **Quick Actions via REST:** `POST .../accounts/<id>/browser-rendering/screenshot` with a
+- **Quick Actions via REST:** `POST .../accounts/<id>/browser-run/screenshot` with a
   `Browser Run - Edit` API token. No Worker needed.
 - **Browser Sessions:** `npm i -D @cloudflare/puppeteer`, then
   `const browser = await puppeteer.launch(env.MYBROWSER)`.
@@ -61,7 +61,7 @@ labeled "browser-rendering" as authoritative for this product.
 ## API patterns
 ```js
 // Quick Action (REST) — screenshot, no code deploy
-curl -X POST '.../accounts/<id>/browser-rendering/screenshot' \
+curl -X POST '.../accounts/<id>/browser-run/screenshot' \
   -H 'Authorization: Bearer <token>' -d '{"url":"https://example.com"}' --output shot.png
 
 // Browser Session (Puppeteer in a Worker)
@@ -75,6 +75,11 @@ await browser.close(); // one-off sessions: call this in a `finally` block
 - Playwright: Cloudflare ships its own fork; same API, connects to the binding.
 - Pairs with: **KV/R2** (cache screenshots/PDFs), **Durable Objects** (persist a long-lived
   browser, route users to a specific instance), **Queues** (async jobs), **Agents/Workers AI**.
+
+### `/crawl` your own site faster — `ownedZoneCrawl: true` (2026-12-18)
+Default `false`. Starting hostname must be on an active zone in the token's account (or its `workers.dev` subdomain), else `400` (`503` + `Retry-After` if ownership can't be checked). On owned hostnames: `crawl-delay` ignored, up to **10**
+pages at once, backs off on 5xx/timeouts, waits out `429` `Retry-After` (≤1 h). `robots.txt` Allow/Disallow, Content Signals, account limits and your WAF/Bot Management **still apply**; other hosts crawl normally.
+**User-Agent** there is `CloudflareBrowserRenderingCrawler/1.0 (owned-zone; +https://developers.cloudflare.com/browser-run/quick-actions/crawl-endpoint/)` — WAF rules matching the exact old string miss it (match *contains*, or bot detection ID `128292352`).
 
 ### `/snapshot` — many formats, one request (2026-11-19)
 `POST .../browser-run/snapshot` (or `env.BROWSER.quickAction("snapshot", {...})`), body needs `url` **or** `html`. `formats`
@@ -169,9 +174,8 @@ Kitesurf does not render WebGL; session recordings do not capture WebGL.
   (`createBrowserContext`) to isolate cookies/cache between tasks.
 - Audit closures via `puppeteer.history()` — sessions closing as `BrowserIdle` (vs `NormalClosure`)
   mean you forgot to close them. Sessions also close on Browser Run platform releases.
-- **Chrome 159** (changelog-only, 2026-12-14; was 152 from 2026-10-30). The earlier note that Quick Actions' default User-Agent says
-  `Chrome/152.0.0.0` (was 119) is not on any live page now — don't allowlist on it (changes with Chrome); override via `userAgent`.
-  `/links` returns absolute URLs.
+- **User-Agent** (`browser-run/reference/automatic-request-headers/`): Quick Actions default reports `Chrome/152.0.0.0` (changelog: was 119; override via `userAgent`); `/crawl` sends `CloudflareBrowserRenderingCrawler/1.0` (not overridable).
+  Don't identify Browser Run by User-Agent — use Web Bot Auth signatures or bot detection IDs (`119853733`; `/crawl` `128292352`). The lab docs mention Chrome 159. `/links` returns absolute URLs.
 - **Local dev (2026-11-13):** under `npx wrangler dev`, Puppeteer, Playwright, CDP and `.quickAction()` run
   against **Chrome on your machine** (before, `.quickAction()` failed locally with `The RPC receiver does not
   implement the method "quickAction"`). Two exceptions: `json` returns **placeholder data** shaped like your

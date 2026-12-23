@@ -13,6 +13,7 @@
 - Logs & datasets
 - OpenTelemetry export
 - Workers Issues
+- Access roles
 - Gotchas
 - Pricing & limits
 - Going deeper
@@ -101,18 +102,28 @@
   destinations Coding agent (Claude Code, Cursor, Devin), Generic webhook (secret or mTLS), Chat,
   Incident management; up to **3** hand-off attempts per run.
 
+## Access roles
+**Changelog-only (2026-12-21;** the roles and API-token-permission reference pages don't list them yet): account-scoped
+`Observability Read` (member role + token permission: account/zone analytics, custom dashboards, Workers analytics, Workers
+and Zone Observability, Logpush jobs, notifications), `Observability Write` (adds create/edit/delete on dashboards,
+observability, logs, Logpush jobs, notifications) and `Dashboards` (member role only: manage custom dashboards, view
+analytics). Their zone permissions cover **every** zone; to limit a token to zones use `Zone Observability` + `Logs`
+permissions. The Custom dashboards page still lists only Super Administrator / Administrator as able to create or edit.
+
+**Agent tracing** (Agents SDK, `otlp` Worker binding, billed under this pricing) → `products/agents.md`,
+`agents/runtime/observability/tracing/`.
+
 ## Gotchas
 - **Dashboard-enabled Issues get turned off by the next `wrangler deploy`** unless
   `observability.issues.enabled` is also set to `true` in the Wrangler config.
 - **Creating a destination exports nothing** until you attach it to a domain or a Worker.
 - **`persist: true` is the default** — exporting to a vendor *and* storing in Cloudflare will count
-  toward Cloudflare Observability usage from 2026-12-01.
+  toward Cloudflare Observability usage.
 - An automation does **not** grant the agent access to your account — use the Workers Observability
   MCP server for that, and never put secrets in span attributes/logs.
 
 ## Pricing & limits
-> ⚠️ Announced model, effective **2026-12-01** (Enterprise: at contract renewal). Until then Workers
-> Logs keeps its current pricing (Free 200,000 events/day, 3 days; Paid 20M/month + $0.60/M, 7 days).
+> ⚠️ In effect since **2026-12-01** (Enterprise: at contract renewal; existing terms until then).
 > Verify on `developers.cloudflare.com/observability/pricing/` before quoting.
 - **Cost drivers:** GB **ingested** (pre-compression, incl. enriched + custom attributes; dropped
   events excluded) and GB-month **stored** (sum of daily max queryable GB / 30). Queries,
@@ -122,6 +133,8 @@
   **$0.10/GB-month**; meters are separate and do not roll over. Docs example: 75 GB + 20 GB-month → $7.05.
 - **Unsampled security datasets** (the legacy Log Explorer datasets): **$1/GB ingested**, 30-day retention,
   outside the pooled allowance.
+- **Daily ingestion limit** (Paid/Enterprise): 5 TB per account; beyond it, account-level sampling for the rest of the UTC day
+  (dropped events aren't billed).
 - Configurable 30/90/365-day retention is planned, not available.
 
 ## Going deeper

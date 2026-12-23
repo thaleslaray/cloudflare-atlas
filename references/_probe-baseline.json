@@ -8,7 +8,9 @@
   "agent-setup"
  ],
  "agents": [
+  "Claude Opus",
   "Cloudflare One",
+  "Plain Worker",
   "Worker Loader",
   "long-running",
   "user-123"
@@ -24,6 +26,7 @@
  ],
  "ai-gateway": [
   "Provider Routing",
+  "account-owned",
   "multi-provider",
   "multi-provider-routing",
   "rate-limiting"
@@ -49,9 +52,7 @@
   "Magic Transit",
   "usage-based"
  ],
- "artifacts": [
-  "shallow-fork"
- ],
+ "artifacts": [],
  "automatic-platform-optimization": [
   "Origin Cache",
   "automatic-platform-optimization"
@@ -94,7 +95,6 @@
   "Origin Range Requests",
   "Smart Tiered Cache",
   "advanced-configuration",
-  "cache-reserve",
   "query-string"
  ],
  "cf": [
@@ -185,10 +185,10 @@
   "zone-level"
  ],
  "google-tag-gateway": [
-  "Configuration Rules",
-  "Google Tag Gateway",
   "Page Hostname",
-  "Super Administrator"
+  "Super Administrator",
+  "google-tag-gateway",
+  "measurement-path"
  ],
  "health-checks": [
   "zone-lockdown"
@@ -331,6 +331,7 @@
  "rules": [
   "Origin Error",
   "Response Body Buffering",
+  "google-tag-gateway",
   "post-quantum"
  ],
  "ruleset-engine": [
@@ -356,9 +357,14 @@
   "Cloudforce One Premier",
   "Magic Transit"
  ],
- "smart-shield": [],
+ "smart-shield": [
+  "Smart Shield Advanced"
+ ],
  "spectrum": [
-  "Simple Proxy Protocol"
+  "Simple Proxy Protocol",
+  "Without Spectrum Enterprise",
+  "real-time",
+  "settings-by-plan"
  ],
  "speed": [
   "Aggregated Internet Measurement",
@@ -371,8 +377,7 @@
   "Certificate Transparency Monitoring",
   "Only Origin Pull",
   "Origin Trust Store",
-  "Use Cloudflare",
-  "post-quantum"
+  "Use Cloudflare"
  ],
  "stream": [],
  "support": [
@@ -382,7 +387,9 @@
   "Agency Partner Program"
  ],
  "terraform": [
-  "Terraform Cloud"
+  "Page Rules",
+  "bring-existing-configuration-into-terraform",
+  "import-with-a-coding-agent"
  ],
  "think": [
   "Workers Paid",
@@ -397,8 +404,7 @@
  "tunnel": [
   "Load Balancing",
   "Quick Tunnels",
-  "Sent Events",
-  "post-quantum"
+  "Sent Events"
  ],
  "turnstile": [
   "Contact Sales",
@@ -459,12 +465,12 @@
   "Firewall Events",
   "Log Explorer",
   "Profile Analysis",
+  "Response Header",
   "Security Analytics",
   "Sensitive Data Detection",
   "Web Application Firewall",
   "brute-force",
-  "client-side",
-  "rate-limiting"
+  "client-side"
  ],
  "waiting-room": [
   "rate-limiting"
@@ -488,7 +494,6 @@
   "Use Worker Previews",
   "Zero Trust",
   "durable-objects",
-  "post-quantum",
   "self-hosted"
  ],
  "workers-ai": [
@@ -496,8 +501,8 @@
   "conversion-options",
   "data-usage",
   "deepseek-r1-distill-qwen-32b",
-  "gemma-2b-it-lora",
-  "gemma-7b-it-lora",
+  "deepseek-v4-flash-0731",
+  "deepseek-v4-pro-0813",
   "markdown-conversion",
   "voice-agent",
   "workers-wrangler"

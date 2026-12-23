@@ -60,6 +60,11 @@ OAuth clients with the `account_api_tokens:create` scope (starting with the Clou
 Pick a **template** (e.g. *Edit zone DNS*) or build a custom token, grant `Edit` (full CRUDL) or `Read`,
 scope it to specific accounts/zones, optionally restrict by client IP + TTL. The secret is **shown once**.
 
+**New roles (changelog-only, 2026-12-21** — not yet on the roles or API-token-permissions reference pages; category
+**Analytics & Logs**): `Observability Read` and `Observability Write` (member role **and** account token permission) and
+`Dashboards` (member role: create/edit/delete custom dashboards, view analytics). Account-scoped, so zone permissions
+apply to every zone; for zone-limited tokens use `Zone Observability` + `Logs`. Details → `products/observability.md`.
+
 ## API deprecations (live watch list)
 Cloudflare publishes every REST deprecation, its enforcement date and its replacement on one page:
 `developers.cloudflare.com/fundamentals/api/reference/deprecations/` — **with an RSS feed**

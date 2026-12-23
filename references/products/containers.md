@@ -138,9 +138,10 @@ when the instance sleeps → scale-to-zero). Cost drivers, on top of the $5/mo W
 **Instance types** (vCPU, memory, disk): `lite` 1/16, 256 MiB, 2 GB · `basic` 1/4, 1 GiB, 4 GB · `standard-1` 1/2, 4 GiB, 8 GB ·
 `standard-2` 1, 6 GiB, 12 GB · `standard-3` 2, 8 GiB, 16 GB · `standard-4` 4, 12 GiB, 20 GB (`dev`/`standard` = aliases of `lite`/`standard-1`).
 Custom (`durable_object` policy) minimums: vCPU 1/16 (`0.0625`), 256 MiB, 2 GB (`2000` MB); maximums = account
-limits (4 vCPU, 12 GiB, 20 GB per instance). Legacy `default` policy may differ. Fields: `vcpu`/`memory_mib`/`disk_mb`
-(Wrangler, `default` policy) vs `vcpu`/`memoryMib`/`diskMb` (`ctx.container.start()`, `durable_object`). Image size = instance disk.
-**Account limits (all maximums are defaults, can be raised via account team/Support):** 60 TiB concurrent memory ·
+limits (**8 vCPU, 24 GiB, 40 GB per instance**, doubled 2026-12-21). Legacy `default` policy may differ. Fields: `vcpu`/`memory_mib`/`disk_mb`
+(Wrangler, `default` policy) vs `vcpu`/`memoryMib`/`diskMb` (`cloudflare.config.ts` `instanceType`, `ctx.container.start()`). Max image size = instance disk space.
+`ctx.container.start()` `env`: **16,000 bytes** per variable, **640,000** total (larger payloads: stdin via `exec()`).
+**Account limits (all instance and account maximums are defaults, can be raised via account team/Support):** 60 TiB concurrent memory ·
 15,000 concurrent vCPU · 300 TB concurrent disk · 50 GB total image storage. **Outbound HTTP request body** (container → external
 service via an outbound handler): **100 MiB per request** by default (streaming/chunked/multipart don't bypass it; raise via Support).
 Snapshots are **free during the public beta** (pricing at GA). Verify on `developers.cloudflare.com/containers/platform/limits/`.

@@ -1,6 +1,6 @@
 # API reference — workers-ai
 
-> Exact REST endpoints for **workers-ai**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 18 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **workers-ai**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 28 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -19,8 +19,13 @@
 - `DELETE /accounts/{account_id}/ai/finetunes/{finetune_id}` — Delete a Finetune  · required: account_id, finetune_id
 - `POST /accounts/{account_id}/ai/finetunes/{finetune_id}/finetune-assets` — Upload a Finetune Asset  · required: account_id, finetune_id  · body: file:string, file_name:string
 - `GET /accounts/{account_id}/ai/finetunes/{finetune_id}/finetune-assets/{file_name}` — Download a Finetune Asset  · required: account_id, finetune_id, file_name
+- `GET /accounts/{account_id}/ai/models` — List models for an account  · required: 
+- `GET /accounts/{account_id}/ai/models/@cf/{author}/{name}` — Get a Workers AI model for an account  · required: 
+- `GET /accounts/{account_id}/ai/models/@cf/{author}/{name}/schema` — Get a Workers AI model schema for an account  · required: 
 - `GET /accounts/{account_id}/ai/models/schema` — Get an AI model's input and output schemas  · required: account_id, model
 - `GET /accounts/{account_id}/ai/models/search` — Model Search  · required: account_id
+- `GET /accounts/{account_id}/ai/models/{author}/{name}` — Get a model for an account  · required: 
+- `GET /accounts/{account_id}/ai/models/{author}/{name}/schema` — Get a model schema for an account  · required: 
 - `POST /accounts/{account_id}/ai/run` — Run an AI model with request options  · required: account_id  · body: input:object, model:string
 - `POST /accounts/{account_id}/ai/run/{model_name}` — Run a Workers AI model  · required: account_id, model_name  · body: text:string
 - `GET /accounts/{account_id}/ai/tasks/search` — Task Search  · required: account_id
@@ -30,3 +35,8 @@
 - `POST /accounts/{account_id}/ai/v1/embeddings` — Execute Embeddings Models Using an OpenAI-Compatible API  · required: account_id  · body: input:string, model:string
 - `POST /accounts/{account_id}/ai/v1/messages` — Execute models using an Anthropic Messages-Compatible API  · required: account_id  · body: max_tokens:number, messages:object[], model:string
 - `POST /accounts/{account_id}/ai/v1/responses` — Generate model responses using an OpenAI-Compatible API  · required: account_id  · body: (no required fields)
+- `GET /ai/catalog/models` — List public models  · required: 
+- `GET /ai/catalog/models/@cf/{author}/{name}` — Get a public Workers AI model  · required: 
+- `GET /ai/catalog/models/@cf/{author}/{name}/schema` — Get a public Workers AI model schema  · required: 
+- `GET /ai/catalog/models/{author}/{name}` — Get a public model  · required: 
+- `GET /ai/catalog/models/{author}/{name}/schema` — Get a public model schema  · required: 

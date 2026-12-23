@@ -1,6 +1,6 @@
 # API reference — ai-gateway
 
-> Exact REST endpoints for **ai-gateway**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 80 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **ai-gateway**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 88 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -61,14 +61,22 @@
 - `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}` — Delete a model alias  · required: account_id, gateway_id, id
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies` — List policies  · required: account_id, gateway_id
 - `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies` — Create a policy  · required: account_id, gateway_id  · body: action:object, actor:string, condition:string, name:string, resource:object
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/simulate` — Simulate a request  · required: account_id, gateway_id  · body: identity:object, model:string, provider:string
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}` — Get a policy  · required: account_id, gateway_id, id
 - `PATCH /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}` — Edit a policy  · required: account_id, gateway_id, id  · body: (no required fields)
 - `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}` — Delete a policy  · required: account_id, gateway_id, id
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}/usage` — Get policy usage  · required: account_id, gateway_id, id
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts` — List policy drafts  · required: account_id, gateway_id
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts` — Draft a new policy  · required: account_id, gateway_id  · body: action:object, actor:string, condition:string, name:string, resource:object
+- `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts` — Discard all policy drafts  · required: account_id, gateway_id
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts/commit` — Commit policy drafts  · required: account_id, gateway_id  · body: (no required fields)
+- `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts/{id}` — Get a policy draft  · required: account_id, gateway_id, id
+- `PUT /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts/{id}` — Draft changes to a policy  · required: account_id, gateway_id, id  · body: action:object, actor:string, condition:string, enabled:boolean, name:string, resource:object
+- `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policy_drafts/{id}` — Discard a policy draft  · required: account_id, gateway_id, id
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs` — List provider keys  · required: account_id, gateway_id
-- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs` — Store a provider key  · required: account_id, gateway_id  · body: alias:string, default_config:boolean, provider_slug:string
+- `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs` — Store a provider key  · required: account_id, gateway_id  · body: alias:string, aws_role:object, default_config:boolean, provider_slug:string
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Get a provider key  · required: account_id, gateway_id, id
-- `PUT /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Rotate a provider key  · required: account_id, gateway_id, id  · body: secret:string
+- `PUT /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Update a provider config  · required: account_id, gateway_id, id  · body: (no required fields)
 - `DELETE /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}` — Delete a provider key  · required: account_id, gateway_id, id
 - `POST /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/provider_configs/{id}/test` — Check stored provider credentials  · required: account_id, gateway_id, id  · body: (no required fields)
 - `GET /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/routes` — List dynamic routes  · required: account_id, gateway_id

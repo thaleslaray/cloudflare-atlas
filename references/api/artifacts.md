@@ -1,19 +1,14 @@
 # API reference — artifacts
 
-> Exact REST endpoints for **artifacts**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 19 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **artifacts**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 22 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
 
 > ⚠️ Verify shapes/params against the live API docs before relying on them — specs drift.
 
-> Note: this slice is **read-heavy and incomplete on purpose — the spec is**. Artifacts is closed
-> beta and its write surface is only partly published: there is `GET` on `/artifacts/namespaces` but
-> **no `POST`**, so the documented namespace-creation call that sets `jurisdiction` (see
-> `products/artifacts.md`) does not appear here. Checked against both the 2026-08-08 spec and one
-> downloaded fresh on 2026-08-15 — absent from both, so it is a publishing gap, not a stale copy.
-> The Git/repo data plane (`artifacts.cloudflare.net`) is a different API and is never in this spec.
-> **Missing here ≠ does not exist** — trust `products/artifacts.md` and the live docs over silence.
+> Note: the Git/repo data plane (`artifacts.cloudflare.net`) and the browser `/content` routes are a different API and are
+> never in this spec. Missing here does not mean it does not exist: trust `products/artifacts.md` and the live docs over silence.
 
 - `GET /accounts/{account_id}/artifacts/namespaces` — List namespaces  · required: 
 - `POST /accounts/{account_id}/artifacts/namespaces` — Create a namespace  · required:   · body: namespace:string
@@ -30,7 +25,10 @@
 - `POST /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/import` — Import a repository  · required: namespace, name  · body: url:string
 - `GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/log` — Read commit history  · required: namespace, name
 - `GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/raw/{ref}/{path}` — Read a raw file with content type  · required: namespace, name, ref, path
+- `GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/refs` — List repository refs  · required: namespace, name
+- `POST /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/shallow-fork` — Shallow fork a repository  · required: namespace, name  · body: commit:string, source:object
 - `GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tokens` — List repository tokens  · required: namespace, name
+- `GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tree` — List a Git tree by ref and path  · required: namespace, name
 - `GET /accounts/{account_id}/artifacts/namespaces/{namespace}/repos/{name}/tree/{hash}` — Read a Git tree  · required: namespace, name, hash
 - `POST /accounts/{account_id}/artifacts/namespaces/{namespace}/tokens` — Create a repository token  · required: namespace  · body: repo:string
 - `DELETE /accounts/{account_id}/artifacts/namespaces/{namespace}/tokens/{id}` — Revoke a token  · required: namespace, id

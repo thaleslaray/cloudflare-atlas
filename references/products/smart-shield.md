@@ -77,8 +77,8 @@ curl "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/settings/aegis" \
 - **Cache Reserve eligibility is strict:** TTL ≥ 10h + `Content-Length`. Resized image-transformation
   variants are *not* eligible (only originals). Range requests, `Vary for images`, and zone-linked R2
   public buckets are not supported; bypassed under O2O (SaaS) setup.
-- **Cache Reserve purge:** purge-by-URL purges instantly & free; purge by tag/host/prefix/everything
-  only forces revalidation and assets keep incurring storage cost until TTL expires.
+- **Cache Reserve purge** (free; `cache/advanced-configuration/cache-reserve/`): every purge type forces a miss and a full origin fetch + re-write (Class A). Purge-by-URL deletes
+  the object; tag/host/prefix/everything leave it billing storage until replaced or retention ends. Invalidation revalidates instead.
 - **Dedicated CDN Egress IPs:** allowlist pool IPs *before* linking (else outage). Not in the China
   Network. Worker `connect()` (raw TCP) does **not** use them; `fetch()` to origin does. Each IP
   supports 40,000 concurrent connections *per origin IP:port*.
@@ -93,6 +93,8 @@ curl "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/settings/aegis" \
 - **Argo Smart Routing** — historically usage-based (per-GB) on top — confirm live.
 - **Cache Reserve** — built on **R2**, so R2-style storage + Class A (write) / Class B (read)
   operations apply; **Advanced includes 2 TB** of Cache Reserve storage. Purges are free.
+  The 2027 standalone Cache Reserve storage increase ($0.015 → $0.0185 per GB-month, → `cache.md`) **does not affect Smart Shield Advanced**
+  (`changelog/post/2026-12-16-cache-reserve-storage-pricing/`; the Smart Shield pages do not mention it).
 - **Dedicated CDN Egress IPs** — Enterprise add-on (account-team priced).
 - A free base tier exists ("Get started for free"); Smart Tiered Cache + connection reuse are the
   no-extra-config core.

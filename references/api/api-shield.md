@@ -1,6 +1,6 @@
 # API reference — api-shield
 
-> Exact REST endpoints for **api-shield**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 44 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **api-shield**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 47 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -51,3 +51,6 @@
 - `PATCH /zones/{zone_id}/api_gateway/user_schemas/{schema_id}` — Enable validation for a schema  · required:   · body: (no required fields)
 - `DELETE /zones/{zone_id}/api_gateway/user_schemas/{schema_id}` — Delete a schema  · required: 
 - `GET /zones/{zone_id}/api_gateway/user_schemas/{schema_id}/operations` — Retrieve all operations from a schema  · required: 
+- `GET /zones/{zone_id}/session_identifier` — Get the session identifier  · required: 
+- `PUT /zones/{zone_id}/session_identifier` — Update the session identifier  · required:   · body: fields:object[]
+- `DELETE /zones/{zone_id}/session_identifier` — Delete the session identifier  · required: 

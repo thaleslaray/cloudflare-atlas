@@ -9,6 +9,7 @@
 - Binding & config
 - Ways to evaluate
 - Targeting & rollouts
+- Analytics
 - Gotchas
 - Limits & pricing
 - Going deeper
@@ -64,6 +65,13 @@
    endpoint is the exception (OpenFeature-style camelCase, not enveloped). Wrangler ships a
    `wrangler flagship` command family (apps, flags, rules, rollouts, evaluate, changelog);
    `wrangler flagship flags update` does the read-modify-write for you.
+5. **OFREP providers** — for languages without an official SDK (e.g. .NET, `OpenFeature.Providers.Ofrep`, community-maintained;
+   `@openfeature/ofrep-provider` also works). Base URL `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/flagship/apps/<APP_ID>/`,
+   `Authorization: Bearer` token with Flagship Evaluate / App Evaluate, server-side only. `POST /ofrep/v1/evaluate/flags/{flag_key}`
+   (one) and `/ofrep/v1/evaluate/flags` (all; `ETag` / `If-None-Match` → `304`), body `{"context": {...}}`. Remote only — no
+   binding, no local evaluation, no `/ofrep/v1/configuration` or event streams; auth errors use the Cloudflare API error body.
+   **A disabled flag returns `DISABLED` with no value, so you get your code default** — binding and official SDKs return the
+   flag's default variant. → `flagship/sdk/ofrep/`
 
 ## Targeting & rollouts
 - **Rules** are priority-ordered (lower priority number first); **first match wins**, else default variant.
@@ -76,6 +84,13 @@
 - **Rollouts**: any rule can add `rollout: { percentage, attribute }`. Consistent hashing on the attribute
   (default `targetingKey`) gives sticky bucketing — same user → same value. `reason` is `SPLIT` when a
   rollout serves the variant. For A/B/n via API, use **cumulative** thresholds (30/40/30 → 30, 70, 100).
+
+## Analytics
+Server-side evaluations (binding, evaluation API, OFREP, SDKs over HTTP — **not** local evaluation) are queryable via the
+GraphQL Analytics API with **Account Analytics Read**: `flagshipFlagEvaluationsAdaptiveGroups` (`count`, duration
+p50/p95/p99, `sum.bindingEvaluations` / `sum.restEvaluations`; dimensions `flagKey`, `variant`, `evaluationReason`, `appId`),
+`flagshipFlagEvaluationsAdaptive` (individual rows, `matchedRulePriority`) and `flagshipApiRequestsAdaptiveGroups`
+(`sum.flagPublications`). 32 days, adaptively sampled. → `flagship/observability/analytics/`
 
 ## Gotchas
 - **Missing `targetingKey`/bucketing attr → random bucketing per request.** Always pass a stable id, or

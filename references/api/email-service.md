@@ -26,22 +26,22 @@
 - `GET /accounts/{account_id}/email/sending/suppressions/{suppression_id}` — Get account Email Sending suppression  · required: account_id, suppression_id
 - `PATCH /accounts/{account_id}/email/sending/suppressions/{suppression_id}` — Update account Email Sending suppression  · required: account_id, suppression_id  · body: (no required fields)
 - `DELETE /accounts/{account_id}/email/sending/suppressions/{suppression_id}` — Delete account Email Sending suppression  · required: account_id, suppression_id
-- `GET /radar/email/security/summary/arc` — Get email ARC validation summary  · required: 
-- `GET /radar/email/security/summary/dkim` — Get email DKIM validation summary  · required: 
-- `GET /radar/email/security/summary/dmarc` — Get email DMARC validation summary  · required: 
+- `GET /radar/email/security/summary/arc` — Get email security ARC validation summary  · required: 
+- `GET /radar/email/security/summary/dkim` — Get email security DKIM validation summary  · required: 
+- `GET /radar/email/security/summary/dmarc` — Get email security DMARC validation summary  · required: 
 - `GET /radar/email/security/summary/malicious` — Get email malicious classification summary  · required: 
 - `GET /radar/email/security/summary/spam` — Get email spam classification summary  · required: 
-- `GET /radar/email/security/summary/spf` — Get email SPF validation summary  · required: 
+- `GET /radar/email/security/summary/spf` — Get email security SPF validation summary  · required: 
 - `GET /radar/email/security/summary/spoof` — Get email spoof classification summary  · required: 
 - `GET /radar/email/security/summary/threat_category` — Get email threat category summary  · required: 
 - `GET /radar/email/security/summary/tls_version` — Get email TLS version summary  · required: 
 - `GET /radar/email/security/summary/{dimension}` — Get email security summary by dimension  · required: dimension
-- `GET /radar/email/security/timeseries_groups/arc` — Get email ARC validation time series  · required: 
-- `GET /radar/email/security/timeseries_groups/dkim` — Get email DKIM validation time series  · required: 
-- `GET /radar/email/security/timeseries_groups/dmarc` — Get email DMARC validation time series  · required: 
+- `GET /radar/email/security/timeseries_groups/arc` — Get email security ARC validation time series  · required: 
+- `GET /radar/email/security/timeseries_groups/dkim` — Get email security DKIM validation time series  · required: 
+- `GET /radar/email/security/timeseries_groups/dmarc` — Get email security DMARC validation time series  · required: 
 - `GET /radar/email/security/timeseries_groups/malicious` — Get email malicious classification time series  · required: 
 - `GET /radar/email/security/timeseries_groups/spam` — Get email spam classification time series  · required: 
-- `GET /radar/email/security/timeseries_groups/spf` — Get email SPF validation time series  · required: 
+- `GET /radar/email/security/timeseries_groups/spf` — Get email security SPF validation time series  · required: 
 - `GET /radar/email/security/timeseries_groups/spoof` — Get email spoof classification time series  · required: 
 - `GET /radar/email/security/timeseries_groups/threat_category` — Get email threat category time series  · required: 
 - `GET /radar/email/security/timeseries_groups/tls_version` — Get email TLS version time series  · required: 

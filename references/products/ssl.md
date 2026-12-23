@@ -10,6 +10,7 @@
 - Origin certificates & Authenticated Origin Pull
 - Keyless SSL
 - Client certificates (mTLS)
+- JWT discovery (post-quantum readiness)
 - Config / API
 - Gotchas
 - Pricing & limits
@@ -86,6 +87,16 @@ Controls connection 1 (browser↔Cloudflare) and connection 2 (Cloudflare↔orig
   *requests* the cert; you must **enforce** it with a WAF custom rule or API Shield — otherwise traffic
   without a valid cert still passes.
 - Workers can present a client cert to upstreams via the [mTLS binding](#config--api).
+
+## JWT discovery (post-quantum readiness)
+`ssl/post-quantum-cryptography/jwt-discovery/` (2026-12-18). GraphQL `accounts.jwtDiscoveryAdaptiveGroups` inventories JWT issuers and signing algorithms across the account
+(**all plans**; token needs **Account Analytics Read**). Use it to find RSA/ECDSA dependencies, including third-party IdPs; TLS post-quantum does not make a JWT signature post-quantum.
+- Dimensions include `issuer`, `algorithm`, `audiences`, `hasAudience`, `zoneTag`, `hostname`, `locationType` (header/cookie), `locationName`.
+- **Samples 1% of all requests**, and only sampled requests answered **2xx** (original request headers and cookies). Counts are already scaled: **do not multiply by 100**; they estimate
+  occurrences, not distinct tokens/requests.
+- **Limits (every plan):** 15-day lookback · 7 days per query · 1,000 result groups.
+- **Does not prove** the app processed or authenticated the token: `issuer`/`alg` are unverified client declarations, signatures are not checked. Absence in results (low volume, sampling,
+  collection limits) does not mean an issuer/algorithm is gone — confirm in issuer and verifier config.
 
 ## Config / API
 mTLS Workers binding (`wrangler.jsonc`) — present a client cert when a Worker calls an external service:

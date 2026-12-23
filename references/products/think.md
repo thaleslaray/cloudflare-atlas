@@ -14,6 +14,7 @@
 ## Contents
 - When to use (and when not)
 - Binding & config
+- Tracing
 - Primitives (the real value)
 - Key API surface
 - Gotchas
@@ -55,9 +56,14 @@ bundled: `@cloudflare/codemode` (only for the deprecated execute tool). Route wi
 `routeAgentRequest()`; client = `useAgent` (`agents/react`) + `useAgentChat` from **`@cloudflare/think/react`**
 (`@cloudflare/ai-chat/react` is the `AIChatAgent` one) — same `cf_agent_chat_*` protocol. Think owns the transcript:
 `setMessages` only changes the client view (not saved); clear with `clearHistory()`.
-**No v6 path on the live page:** the Think page now says it *requires* v7 (the 2026-07-23 changelog's v6-or-v7 range is superseded; only `wrapAISDK()` tracing still documents both). Upgrade them together (changelog 2026-12-08): `@cloudflare/think` 0.25.1 + `@cloudflare/ai-chat` 0.12.5 with `agents` 0.35.1; stored data updates on first start, rollback unsupported. In Think 0.25.0 `beforeTurn` `tools` were listed in the prompt but not offered to the model; fixed in 0.25.1 (live lifecycle-hooks page).
-**Ahead of the docs — npm/GitHub release notes only (checked 2026-12-16):** `@cloudflare/think` latest is **0.26.0**, peer `agents` `>=0.37.0 <1.0.0` (npm). Think 0.26 / `agents` 0.37.0: set `tracing = { exporter: this.env.OTLP }` on the class to send model and tool spans through the `otlp` binding — ⚠️ content is then recorded **by default** (`content: false` for metadata only), unlike the live tracing page's `storeMessages`/`storeTools` opt-in.
-⚠️ With or without `tracing`, Think no longer writes `think_start`, `chat_submission`, `chat_interaction`, `chat_turn`, `prepare_agent`, `persist_incoming_messages`, `persist_chat_result`: a turn is one `invoke_agent` span with `chat` and `execute_tool` children — queries, dashboards and alerts on the old names break. `agents` 0.36: `Think.addMessages({ broadcast: false })` honors the option again; a tool call rejected before it ran (invalid input, unknown tool name) now shows the model the reason instead of "An error occurred.".
+**AI SDK v7 only** (npm peer `ai ^7`). **Versions (npm, 2026-12-23):** `@cloudflare/think` **0.26.1** requires `agents` ≥0.38.0 — upgrade them together (Pi users: read the 0.38 notes in `products/agents.md`).
+Upgrading from older pairs: Think 0.25.1 + `@cloudflare/ai-chat` 0.12.5 + `agents` 0.35.1 update stored data on first start, rollback unsupported (changelog 2026-12-08). In Think 0.25.0 `beforeTurn` `tools` were listed in the prompt but not offered to the model; fixed in 0.25.1.
+Release notes only (0.26.1): when a model call fails for good, connected tabs get what `onChatError` returned, not the provider's error text.
+
+## Tracing
+Think instruments its own model and tool calls (no AI SDK wrapping): add an `otlp` binding, turn on agent tracing for the account, set `tracing = { exporter: this.env.OTLP }` on the class (Think ≥0.26.0, `agents` ≥0.37.0; Wrangler ≥4.172.0).
+⚠️ **Content is recorded by default** (messages, instructions, tool definitions, arguments, results, errors) — `content: false` for metadata only. Without `tracing`, Think writes Workers custom spans that do not show in the Agents view.
+Upgrading from ≤0.25 (release notes only): with or without `tracing`, `think_start`, `chat_submission`, `chat_interaction`, `chat_turn`, `prepare_agent`, `persist_incoming_messages`, `persist_chat_result` are gone (a turn is one `invoke_agent` span with `chat`/`execute_tool` children), so queries and alerts on those names break. Options, cost and retention → `products/agents.md`.
 
 ## Primitives (the real value)
 - **Durable execution / fibers** — `runFiber(name, fn)` registers the task in SQLite, keeps the agent
@@ -177,8 +183,7 @@ is inherited from Workers/DO (CPU 30 s per event, 1 GB state) — see `products/
   getting-started, configuration, tools, actions, channels, lifecycle-hooks, client-tools, messengers,
   scheduled-tasks, workflows, sub-agents, programmatic-submissions, recovery, context, sessions). **Not** in the official
   `cloudflare` skill's `references/agents-sdk/` — that ref covers the base SDK only. ⚠️ The separately
-  installed `agents-sdk` skill *does* ship a `references/think.md`, but it is stale (points at the dead
-  `agents/harnesses/think/` path, wrong model id) — prefer this file over it.
+  installed `agents-sdk` skill *does* ship a `references/think.md`, but it is stale (retired api-reference path, wrong model id; the live path is `agents/harnesses/think/`) — prefer this file over it.
 - Fibers (`runFiber`, `ctx.stash`, `onFiberRecovered`): `developers.cloudflare.com/agents/agent-class/durable-execution/`.
   Computer workspace: `developers.cloudflare.com/agents/tools/filesystem/`.
 - Sibling refs: `products/agents.md` (SDK + memory model), `products/durable-objects.md`,

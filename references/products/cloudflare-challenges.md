@@ -76,6 +76,9 @@ with a **Managed Challenge** action (legit users may fail it for network/adblock
   rule it On for e.g. `/checkout`, or On with Rules turning it Off for API hosts/paths; fetch needs
   `credentials: "include"`. **Supersedes JavaScript Detections:** Armed disables JSD (its rules still apply),
   Monitor keeps JSD running; without prior JSD, Armed may show more traffic with bot score below 30.
+- **Precursor interstitial charts** (2026-12-18, `cloudflare-challenges/precursor/#visibility-in-security-analytics`): **Security → Analytics → Sessions**, three charts — shown over
+  time, not shown over time, outcomes by path. Data retained **7 days**, all plans. Outcomes (names changelog-only): **Passed** / **Failed** (failed or left unsolved) when shown;
+  **Bypassed** (valid Precursor clearance) / **Suppressed** (no clearance, Show Interstitial off) when not — Suppressed estimates who would be hit if you turn it on.
 - **Turnstile Pre-clearance:** opt-in mode where the Turnstile widget *also* issues a `cf_clearance`
   cookie (in addition to its token) at a chosen level (`interactive`/`managed`/`jschallenge`/
   `no_clearance`, default off). Lets a visitor solve once on an HTML page, then hit WAF-protected

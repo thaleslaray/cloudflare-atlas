@@ -50,6 +50,12 @@ Cloudflare does not recommend it. Read it back inside the DO via `ctx.id.jurisdi
   keep `idFromName` when you need to cache or inspect the ID.
 - **Data Studio** (dashboard): view and write stored data of SQLite-backed DOs only —
   `durable-objects/observability/data-studio/`.
+- **Export one object's SQLite DB** (2026-12-22; `durable-objects/observability/export-database/`): `cf durable-objects export --worker W --class C --name lobby` (`cf` ≥1.0.0; or `--id <64 hex>`, `--namespace-id`,
+  `--jurisdiction eu|us|fedramp`, `--output`) writes `lobby.sqlite` without waking the object; `cf` ≥1.2.0 adds `--bookmark` / `--timestamp` (past 30 days). Reads **cold storage**, so recent acknowledged writes may be missing; no import/restore.
+  Scripts must check `incomplete` (file still written; `false` doesn't guarantee freshness); a `deleteAll()` followed by new writes can currently truncate it. REST `GET .../workers/durable_objects/namespaces/{namespace_id}/export`
+  (`durable_object_id`, or `durable_object_name` + `jurisdiction`) streams a ZIP — keep `main.sqlite` and `main.sqlite-wal` together. Global SQLite-backed DOs only (else `403`); **Editor** on the implementing Worker; audit-logged (`DURABLE_OBJECT_DATA_STUDIO`);
+  **2 concurrent, 10 starts / 60 s** per account (`429` + `Retry-After`; `503` when shared capacity is out).
+- **Tracing:** synchronous `ctx.storage.sql` / `ctx.storage.kv` calls no longer emit spans or `rows_read`/`rows_written` attributes (2026-12-16; async storage and alarm spans unchanged) — use a custom span and read `cursor.rowsRead`/`rowsWritten`.
 - **WebGPU API** (local dev only, DOs only — not Workers): `compatibility_flags = ["experimental", "webgpu"]`;
   cannot be deployed (`durable-objects/api/webgpu/`). Production GPU inference → Workers AI.
 - **WebSocket Hibernation**: idle connections stay open at **zero compute / zero cost**; memory is
@@ -133,7 +139,7 @@ At the limit: new stub requests, SQL reads/writes, SQLite storage growth and `se
 **Key limits:** storage/DO **10 GB** (account total Free 5 GB, Paid unlimited; the limits page contradicts itself — its table says 10 GB, its SQLite storage-limit paragraph says "1 GB on the Free plan": assume 1 GB on Free) ·
 objects **unlimited** · DO classes 500 (Free 100) · req
 throughput **~1K req/s per DO** (shard) · alarms **1 per DO** · CPU 30s default (max 5 min) ·
-WebSocket msg 32 MiB (received) · key+value, string/BLOB/row **8 MB** · memory 128 MB/DO · 6 outbound conns/request. Verify on
+WebSocket msg 32 MiB (received) · database export 2 concurrent / 10 per 60 s · key+value, string/BLOB/row **8 MB** · memory 128 MB/DO · 6 outbound conns/request. Verify on
 `developers.cloudflare.com/durable-objects/platform/limits/`.
 
 ## Going deeper

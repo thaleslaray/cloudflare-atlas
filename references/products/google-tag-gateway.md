@@ -32,7 +32,8 @@ drop them. You pick an unused **measurement path** on your site that serves GTM 
 measurement requests.
 
 ## Configuration
-No Worker binding, no `wrangler.jsonc`, no public API — it is a **zone-level dashboard/console** toggle.
+No Worker binding, no `wrangler.jsonc` — a **zone-level** setting. API: `GET`/`PUT /zones/{zone_id}/settings/google-tag-gateway/config`
+(`enabled`, `endpoint` = measurement path, `measurementId`; API reference `api/google-tag-gateway/`).
 
 Two ways to enable:
 - **Google Tag Manager** (fastest) — turn on the gateway from Google's tag UI (Google Help Center
@@ -45,12 +46,12 @@ Required role: Super Administrator, Administrator, or **Zaraz Admin** (account-s
 **Domain Administrator** if using Domain Scoped Roles.
 
 ## Gotchas
-- **Zone-level, all-or-nothing.** Enabling it on `example.com` applies to **every hostname and
-  subdomain** (including custom hostnames). You cannot enable/disable per-subdomain, and
-  **Configuration Rules cannot** scope or disable the tag injection.
-- **Per-subdomain behavior must go through GTM triggers**, not Cloudflare — e.g. a *Page Hostname
-  equals `shop.example.com`* trigger to fire a tag only on that subdomain. One zone-wide gateway
-  config + GTM triggers for the per-host logic.
+- **Enabled per zone**: applies to **every hostname and subdomain** (including custom hostnames).
+- **Turn it off per hostname with a Configuration Rule** (2026-12-18): setting **Disable Google tag gateway** (API `"disable_google_tag_gateway": true`; all plans,
+  changelog-only). Keep the zone enabled; e.g. `(http.host ne "shop.example.com")` leaves it only on `shop`. Matching requests get **no tag injection and no
+  measurement-path proxying**.
+- **Don't disable it where your own code loads the Google tag from the measurement path** (manual first-party setup): those requests go to your origin and tags stop reporting.
+- **Which tags fire** per subdomain is still GTM's job — e.g. a *Page Hostname equals `shop.example.com`* trigger.
 - **Overrides existing GTM.** If a GTM script is already on the page, this first-party tag overrides
   the existing script — verify your container still behaves as expected after enabling.
 - **Pick a genuinely unused measurement path** — it is reserved on your site to load GTM and serve
@@ -64,7 +65,7 @@ Required role: Super Administrator, Administrator, or **Zaraz Admin** (account-s
 - **Free.** No usage charge for the gateway.
 - Requests routed through the gateway **do not count** toward usage or billing for other Cloudflare
   products (CDN, WAF, Bot Management).
-- Configuration granularity is **per zone** (no per-subdomain control — see Gotchas).
+- Enabled **per zone**; per-hostname opt-out through Configuration Rules (see Gotchas).
 
 ## Going deeper
 - Cloudflare docs: `developers.cloudflare.com/google-tag-gateway/` · blog: "Google tag gateway for

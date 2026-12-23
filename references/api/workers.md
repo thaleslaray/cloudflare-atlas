@@ -1,6 +1,6 @@
 # API reference — workers
 
-> Exact REST endpoints for **workers**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 185 operations. Base: `https://api.cloudflare.com/client/v4`.
+> Exact REST endpoints for **workers**, sliced from the Cloudflare OpenAPI spec (api.cloudflare.com v4). 199 operations. Base: `https://api.cloudflare.com/client/v4`.
 
 > Body fields below are the **top-level required** ones only — not optional fields, nested
 > shapes, enums or responses. Added by scripts/slice-bodies; verify shapes against the live docs.
@@ -47,6 +47,17 @@
 - `GET /accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds` — List builds by preview  · required: 
 - `POST /accounts/{account_id}/builds/workers/{script_tag}/previews/{preview_id}/builds` — Create preview build  · required:   · body: commit_hash:any
 - `POST /accounts/{account_id}/builds/workers/{script_tag}/purge_build_cache` — Purge a Worker's build cache  · required: 
+- `GET /accounts/{account_id}/observability/agents/sessions` — List Agent sessions (beta)  · required: account_id
+- `GET /accounts/{account_id}/observability/agents/traces` — List Agent Traces  · required: account_id
+- `GET /accounts/{account_id}/observability/agents/traces/{traceId}` — Get an Agent Trace  · required: account_id, traceId
+- `GET /accounts/{account_id}/observability/agents/traces/{traceId}/events` — List Agent Trace events  · required: account_id, traceId
+- `GET /accounts/{account_id}/observability/config` — Get observability config  · required: account_id
+- `GET /accounts/{account_id}/observability/config/datasets/{dataset}` — Get dataset observability config  · required: account_id, dataset
+- `PUT /accounts/{account_id}/observability/config/datasets/{dataset}` — Replace dataset observability config  · required: account_id, dataset  · body: enabled:boolean, send_to:object[]
+- `DELETE /accounts/{account_id}/observability/config/datasets/{dataset}` — Delete dataset observability config  · required: account_id, dataset
+- `GET /accounts/{account_id}/observability/config/effective` — Get effective observability config  · required: account_id, dataset, resource
+- `GET /accounts/{account_id}/observability/datasets` — List configurable datasets  · required: account_id
+- `GET /accounts/{account_id}/observability/usage/limit` — Get usage limit status  · required: account_id
 - `GET /accounts/{account_id}/workers/account-settings` — Fetch Workers Account Settings  · required: account_id
 - `PUT /accounts/{account_id}/workers/account-settings` — Configure Workers Account Settings  · required: account_id  · body: (no required fields)
 - `POST /accounts/{account_id}/workers/assets/upload` — Upload Worker Assets  · required: account_id, base64  · body: (no required fields)
@@ -81,9 +92,6 @@
 - `PUT /accounts/{account_id}/workers/domains` — Attach Worker Domain  · required: account_id  · body: cert_id:string, enabled:boolean, environment:string, hostname:string, hostname:string, id:string, previews_enabled:boolean, service:string, service:string, zone_id:string, zone_name:string
 - `GET /accounts/{account_id}/workers/domains/{domain_id}` — Get Worker Domain  · required: account_id, domain_id
 - `DELETE /accounts/{account_id}/workers/domains/{domain_id}` — Detach Worker Domain  · required: account_id, domain_id
-- `GET /accounts/{account_id}/workers/observability/agents/traces` — List Agent Traces  · required: 
-- `GET /accounts/{account_id}/workers/observability/agents/traces/{traceId}` — Get an Agent Trace  · required: traceId
-- `GET /accounts/{account_id}/workers/observability/agents/traces/{traceId}/events` — List Agent Trace events  · required: traceId
 - `GET /accounts/{account_id}/workers/observability/destinations` — Get Destinations  · required: 
 - `POST /accounts/{account_id}/workers/observability/destinations` — Create Destination  · required:   · body: configuration:object, enabled:boolean, name:string
 - `GET /accounts/{account_id}/workers/observability/destinations/{slug}` — Get Destination  · required: slug
@@ -187,6 +195,12 @@
 - `DELETE /accounts/{account_id}/workers/workers/{worker_id}/versions/{version_id}` — Delete Worker Version  · required: account_id, worker_id, version_id
 - `POST /accounts/{account_id}/workers/workers/{worker_id}/versions/{version_id}/profile` — Profile Worker Version  · required: account_id, worker_id, version_id  · body: duration_ms:integer
 - `POST /workers/builds/deploy_hooks/{deploy_hook_uuid}` — Trigger deploy hook  · required: 
+- `GET /zones/{zone_id}/observability/tracing/rules` — View zone trace rules  · required: zone_id
+- `PUT /zones/{zone_id}/observability/tracing/rules` — Replace zone trace rules  · required: zone_id  · body: rules:object[]
+- `DELETE /zones/{zone_id}/observability/tracing/rules` — Delete zone trace rules  · required: zone_id
+- `GET /zones/{zone_id}/observability/tracing/settings` — View zone tracing settings  · required: zone_id
+- `PATCH /zones/{zone_id}/observability/tracing/settings` — Update zone tracing settings  · required: zone_id  · body: (no required fields)
+- `DELETE /zones/{zone_id}/observability/tracing/settings` — Reset zone tracing settings  · required: zone_id
 - `GET /zones/{zone_id}/workers/routes` — List Worker Routes  · required: zone_id
 - `POST /zones/{zone_id}/workers/routes` — Create Worker Route  · required: zone_id  · body: id:object, pattern:string
 - `GET /zones/{zone_id}/workers/routes/{route_id}` — Get Worker Route  · required: route_id, zone_id

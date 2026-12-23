@@ -108,21 +108,23 @@
 **Runtime vs harness:** the runtime (Lifecycle from `agents/lifecycle`, `routeAgentRequest()`, capabilities
 attached with `lifecycle.use()`, observability) answers *where the agent lives and stays durable*; the
 **harness** is the per-turn loop. Per `agents/harnesses/` (compare table: runs-in / durability / Computer): **Pi** (the docs' recommended start for a new
-agent), **OpenCode** (experimental, `OpenCodeHarness`, `@opencode/sdk@2` + `@opencode/plugin@2`, optional peers `^2.2.3`; SDK 0.35.1 tested with OpenCode 2.4.3; on OpenCode ≥2.4.0 set `config: { automations: false }`, and with `this.ai.plugin` models set `models: { fetch: false, snapshot: false }`; OpenCode changes its stored tables on first start, **cannot be undone — never roll back OpenCode**), **Think** (`products/think.md`, Experimental), Flue (external, `flueframework.com`, built on Pi), **Claude Code** / **Codex** / **Exo** / **Nanocode** / **Self-modifying** (below), or
+agent), **OpenCode** (experimental, `OpenCodeHarness`, `@opencode/sdk@2` + `@opencode/plugin@2`, optional peers `^2.2.3`; SDK 0.35.1 tested with OpenCode 2.4.3; 0.36.0 adds 2.5.0, release notes; on OpenCode ≥2.4.0 set `config: { automations: false }`, and with `this.ai.plugin` models set `models: { fetch: false, snapshot: false }`; OpenCode changes its stored tables on first start, **cannot be undone — never roll back OpenCode**), **Think** (`products/think.md`, Experimental), Flue (external, `flueframework.com`, built on Pi), **Claude Code** / **Codex** / **Exo** / **Nanocode** / **Self-modifying** (below), or
 your own loop on the runtime (`harnesses/build-your-own/`). `PiHarness` is from `agents/harness/pi` (singular), a Lifecycle capability;
-Pi Durable owns loop, transcript and recovery in the DO's SQLite (`pi_` tables); a Lifecycle job alarm restarts an evicted object. Install `agents` + `@earendil-works/pi-durable` + `pi-ai` + `pi-schema` + `chord`:
-optional peers at `~1.8.0` (Agents SDK 0.35 uses Pi 1.8; each `agents` release supports one Pi minor). **No going back:** the first time a DO starts on Pi 1.8,
-Pi changes the stored session-data format; Pi 1.6 and 1.7 cannot open it, so deploying an earlier-Pi SDK makes those objects fail to start — **fix forward on Agents SDK 0.35.0+**, never roll back (0.34 = Pi 1.6).
-Changelog-only (2026-12-08, 0.35.1 needs all four Pi packages at `~1.8.0`): try the upgrade on a **Worker Preview** first (own DO namespace + storage: deploy the old version, use it, then the upgrade); Pi 1.8 refuses an empty `operationId` (or a lone surrogate/NUL) with `StorageRequestError`, and an object already storing one cannot migrate. Upgrade `@cloudflare/ai-chat` 0.12.5 + `@cloudflare/think` 0.25.1 together with `agents` 0.35.1 (stored data updates on first start; rollback unsupported). `session.watch()`, `session.continue()` re-runs without a new message.
-**Ahead of the docs — npm/GitHub release notes only (checked 2026-12-16; the live Pi page still says `~1.8.0` / SDK 0.35):** `agents` latest is **0.37.0** (2026-12-15).
-0.36.0 moved the Pi peers to `~1.9.0`; 0.36.1+ accept `~1.9.0 || ~1.10.0` (npm `peerDependencies`), so the "one Pi minor per release" rule no longer holds there. 0.36.0 also: OpenCode 2.5.0 supported (peer range still `^2.2.3`);
-a running task wakes every 10 s instead of 5 s (stops `RecurringDurableObjectAlarmWarning` on turns over 50 s); readonly connections get MCP servers with `auth_url: null`, and a tool result, tool approval or pushed transcript from one is ignored;
-Gemini 3+ can continue a turn after another model's tool calls. 0.36.1: `AgentClient.call()` no longer re-sends a queued RPC that already rejected while offline (could run twice). 0.36.3: `AIChatAgent` stores only the tool calls its own model made.
-**0.37.0 = OTLP tracing, read before deploying** — see Observability below. Upgrade together: `@cloudflare/think` 0.26.0 and `@cloudflare/ai-chat` 0.13.0 require `agents` >=0.37.0.
-**Tools that wait**: a tool returns a tool park `{ kind: "sleep", signals, until }` (or `{ kind: "wait", on, policy }`) instead of a result and Pi re-runs it on a signal or deadline,
-holding no invocation so the DO can hibernate; deliver with `harness.signal()` (not `pi.signal()`), results `delivered|duplicate|invalid|closed|not_found`.
-`submit()`/`continue()` take `notify` (park on a subagent's `SubmissionSettled`) and `onAbort: "keep"`; a `beforeTool` hook can park for approval (it returns `{ sleep: { signals, until } }`, nested unlike a tool park); `init` seeds a session
-(`harness.root()`, `sessions.create()/fork()`); call `harness.root()` before `harness.pi()`. Pi Durable direct: `RunEndTask` → `HookTask`. Experimental. Needs `nodejs_compat`.
+Pi Durable owns loop, transcript and recovery in the DO's SQLite (`pi_` tables); a Lifecycle job (heartbeat alarm every 30 s) restarts an evicted object. Experimental. Needs `nodejs_compat`.
+**Pi install (Agents SDK 0.38 = Pi 1.11):** `agents` + `@earendil-works/pi-durable` + `pi-ai` + `pi-schema` + `chord`, all four optional peers at `~1.11.0`
+(Pi 1.10 and earlier unsupported; each `agents` release supports at most two Pi minors). ⚠️ **Never roll back** — an earlier Pi cannot always read what a later Pi stored;
+fix forward, and try the upgrade on a **Worker Preview** first (release notes 0.38.0).
+**Upgrading to 0.38 from 0.35–0.37:**
+- `session.abort()` / `harness.abort({ session })` resolve to `{ withdrawn }` (the queued inputs removed: `session`, `operationId`, `input`, `whenBusy`, `entry`), no longer `true`, so `=== true` checks stop matching; `abort(operationId)` still returns a boolean. `onAbort: "keep"` keeps an input queued through an abort.
+- `agents/models/pi-ai` `ai()` **throws `TypeError`** (also inside `fallback`) for `anthropic/claude-sonnet-4.5`, `openai/gpt-4.1-nano`, `openai/gpt-5`, `openai/gpt-5-mini`, `openai/gpt-5-nano`, `openai/o3`, `openai/o3-mini`, `openai/o4-mini`; pi-ai's vendor registries dropped them too. A dropped id in a class field stops the DO from starting (release notes).
+- A stored Pi session keeps its model: one set to a dropped id ends its next run `no_model`, inputs unanswered (changelog/release notes) → `session.setModel()`.
+- Format history: Pi 1.8 migrates the session store on open (agents 0.35.0 release notes), so from ≤0.34 the same no-rollback rule applies; an object already storing an empty / lone-surrogate / NUL `operationId` cannot migrate (changelog 2026-12-08). The live docs do not say whether 1.11 changes the format again (upstream `pi-durable` changelog: none listed for 1.10/1.11; 1.9 bumped the `pi.live` doc to version 4).
+- `@cloudflare/think` 0.26.1 requires `agents` ≥0.38.0; `@cloudflare/ai-chat` 0.13.0 (≥0.37.0) works with it (npm + release notes).
+**Pi API worth knowing:** `submit()`/`wait()` with idempotent `operationId`; `continue()` re-runs without a new message; `whenIdle: "reject"`; `entry: { kind, data }` labels code-generated input (a label, not a permission); `defaults.maxTurns` → `turn_limit` (new sessions only); `settings.afterFailedRun` `keep` (default) | `continue` | `withdraw`; a task cut off `settings.restartLimit` times (5) ends. No session deletion and no built-in approval step yet.
+**Tools that wait**: `execute()` returns a tool park `{ kind: "sleep", signals, until }` (or `{ kind: "wait", on, policy }`) and Pi re-runs it on a signal or deadline, holding no invocation so the DO can hibernate; deliver with `harness.signal()` (not `pi.signal()`), results `delivered|duplicate|invalid|closed|not_found`.
+`submit()`/`continue()` take `notify` (park on a subagent's `SubmissionSettled`); a `beforeTool` hook can park for approval (returns `{ sleep: { signals, until } }`, nested unlike a tool park); `init` seeds a session
+(`harness.root()`, `sessions.create()/fork()`); call `harness.root()` before reaching the root via `harness.pi()`. **Code mode** (Pi 1.11): a script only waiting on parked calls stops its VM; since 0.38 `web_fetch`/`web_search`/skill calls in `details.calls` carry `subject`.
+**Also since 0.36:** Gemini 3+ can continue a turn after another model's tool calls. Release notes only: readonly connections get MCP servers with `auth_url: null`, and their tool results, approvals and pushed transcripts are ignored (0.36); `AIChatAgent` stores only its own model's tool calls (0.36.3).
 **Container harnesses (Experimental)** — **Claude Code** and **Codex**: the CLI runs in a Cloudflare Container, a DO drives it via
 `ContainerHarness` + `claudeCode()` / `codex()` from `agents/harness/container` (API may change in any release); `ContainerEgress` (Worker
 entrypoint, re-exported from the same path) injects real credentials, so none sit in the container. Needs `nodejs_compat`, a SQLite DO with
@@ -139,7 +141,7 @@ returns the `AgentSession` DO; no `agents/harness/nanocode` export; same `reques
 separate Agent (`AgentSession` owns alarm and WebSocket handlers).
 **Model providers** (`agents/models/`): **`createAI`** replaced `workers-ai-provider` and `ai-gateway-provider`
 (2026-10-21; both frozen and deprecated). `agents/models/ai-sdk` needs `ai@^7` + `@ai-sdk/provider@^4.0.22` (v0.35.1+; v0.35.0 accepted `@ai-sdk/provider@^4`);
-`agents/models/pi-ai` needs `@earendil-works/pi-ai@~1.8.0`. `createAI({ binding: env.AI })`: a `@cf/` id runs
+`agents/models/pi-ai` needs `@earendil-works/pi-ai@~1.11.0`; Claude Opus/Sonnet 5.6 work only as model objects (`ai(getBuiltinModel("anthropic", "claude-opus-5-6"))`, not in a Pi session on the `cloudflare` provider). `createAI({ binding: env.AI })`: a `@cf/` id runs
 via Workers AI; catalog models and `dynamic/<route>` go through AI Gateway; a vendor model object (e.g.
 `@ai-sdk/anthropic`) is wrapped as `ai(model)`; `fallback` lists, **no provider keys in the Worker**
 (**Unified Billing** or BYOK). Any other string throws `TypeError`. **`ai.decision(modelId, options?)`** (alias `ai.decisionModel()`, v0.35.1+, experimental) returns a model for `experimental_decide`: typed `boolean`/`choice`/`score` questions about one shared state, answered by Workers AI decision models `@cf/cloudflare/clef` / `@cf/cloudflare/clef-flash` (needs `ai@7.0.133`+; `instructions` required per question; `fallback` takes a Workers AI id). AI Search → `ai-search-provider`.
@@ -157,23 +159,26 @@ Route with `routeAgentRequest(request, env)` (and `routeAgentEmail` for email). 
 `agents/mcp`, `agents/workflows`, `agents/email`, `agents/lifecycle`, `agents/sessions`, `agents/context`
 (`AgentSearchProvider`), `agents/harness/pi`, `agents/models/ai-sdk`, `agents/models/pi-ai`. There is no ai-react subpath.
 **`useAgentChat` is NOT in `agents/react`** → `@cloudflare/ai-chat/react` (Think: `@cloudflare/think/react`); `AIChatAgent` ships in
-`@cloudflare/ai-chat`, not `agents`. **AI SDK versions (live docs, 2026-12):** `agents/models/ai-sdk` and Think need **AI SDK v7** (`ai@^7`, `@ai-sdk/react@^4` for React hooks — keep AI SDK packages on matching majors); the `AIChatAgent` install line names no majors, and the live pages no longer state a v6 range for `@cloudflare/ai-chat` / `@cloudflare/codemode` (the 2026-07-23 dual v6/v7 changelog range is superseded for Think — verify before pinning v6). Only `wrapAISDK()` tracing still documents both v6 and v7.
+`@cloudflare/ai-chat`, not `agents`. **AI SDK versions:** `agents/models/ai-sdk` and Think need **v7** (`ai@^7`, `@ai-sdk/react@^4` for React hooks; matching majors). npm peers of `agents` and `@cloudflare/ai-chat` still accept `ai ^6 || ^7`, and `wrapAISDK()` tracing supports both.
 **Quickstart:** `npm create cloudflare@latest -- my-agent --type=hello-world --lang=ts`, then the Pi packages + `@cloudflare/computer`.
 
-## Observability: agent traces (2026-08-04)
-Traces show each **agent turn** with its model calls, tool runs, approvals, token usage and Workers
-runtime operations (`agents/runtime/observability/tracing/`). In `wrangler.jsonc` under `observability` enable **both** `traces`
-(`enabled: true`) **and** `agents` (`enabled: true`): the Agents tab and the agent traces API list a Worker only when it opts in with
-`observability.agents.enabled` (Wrangler may warn `Unexpected fields found in observability field: "agents"` and still deploys it).
-**Think and Flue apps emit agent traces automatically**; for **direct AI SDK calls** wrap the namespace
-once with `wrapAISDK()` from `agents/observability/ai` (AI SDK v6 and v7; supply the agent identity fields on each call, v7 via `runtimeContext`).
-Span tree: `invoke_agent` → `chat` / `execute_tool` → `tool_approval`. **Payloads (live page):** Think and `wrapAISDK()` store none by default —
-opt in with `storeMessages` / `storeTools`; Flue stores them by default (`content: false` to stop). Session replay shows no images; payloads may be truncated.
-**Cost:** since December 1, 2026 agent traces count toward account-level ingestion and storage under Cloudflare Observability pricing; seven-day retention.
-**SDK 0.37.0 (release notes only, not on the live page yet):** GenAI spans can go through the `otlp` binding — `tracing = { exporter: this.env.OTLP }` on `Think` / `AIChatAgent`,
-`wrapAISDK(ai, { tracing: { exporter: env.OTLP } })`, `otlpTracing()` from `agents/observability` + `ctx.waitUntil(tracing.flush())` in a plain Worker. ⚠️ With `tracing` set, **content is recorded by default**
-(messages, system instructions, tool definitions, arguments, results, error text): `content: false` keeps metadata only; `storeMessages`/`storeTools` no longer limit what OTLP records.
-⚠️ `PiHarness` / `piTracing({ exporter })` sent metadata only in 0.36 and send content in 0.37 with the same code. ⚠️ Workers custom spans written without `tracing` are still written but **no longer reach the Agents view**. Nothing is sent to OTLP unless you set `tracing`.
+## Observability: agent traces (`agents/runtime/observability/tracing/`)
+Traces show each turn with model calls, tool calls, approvals, token usage and session replay, in the dashboard **Agents** view (`cf o11y agents traces list` / `events <ID>`, `cf sql query`, SQL API).
+**Setup:** (1) turn on agent tracing for the account (Observability settings, or `cf o11y config datasets update`); (2) add an `otlp` binding (`"otlp": { "binding": "OTLP" }`; `bindings.otlp()` in `cf`; Wrangler ≥4.172.0); (3) pass it as `exporter`:
+
+| Framework | Where | Needs |
+|---|---|---|
+| Pi | `tracing` on `PiHarness` (factory must use `instrument`), or `piTracing()` from `agents/observability/pi` | `agents` 0.37.0+ |
+| AI SDK v6/v7 | `wrapAISDK(ai, { tracing })`; v7 text calls may use `cloudflareTelemetry({ tracing })` instead (not both). Plain Worker: `otlpTracing()` + `ctx.waitUntil(tracing.flush())` | `agents` 0.37.0+ |
+| Think | `tracing = { exporter: this.env.OTLP }` on the class | Think 0.26.0+, `agents` 0.37.0+ |
+| Flue | `piHarness` export with `tracing` in `src/cloudflare.ts` | Flue v3 (v2 sends nothing) |
+| Custom | `env.OTLP.ingest()` with OTel GenAI spans (`invoke_agent` / `chat` / `execute_tool`) | — |
+
+⚠️ **Content is recorded by default** once `tracing` is set: messages, system instructions, tool definitions, arguments, results, error text. `content: false` keeps metadata only; `messages`, `systemInstructions`, `tools`, `toolCalls`, `errors` override it one by one. Exports include recorded content.
+**Behavior:** a Pi/Flue run stays one trace across restarts; sampling is set in Observability settings (all runs by default; the Workers trace sample rate does not apply); with `observability.traces` on, each agent trace links to the Worker trace. The `otlp` binding accepts agent spans only; external destinations via Observability export. Payloads may be truncated; replay shows no images.
+**Cost:** Cloudflare Observability pricing (shared ingestion + storage allowances); seven-day retention.
+**Upgrading from ≤0.36:** `PiHarness`/`piTracing()` sent metadata only in 0.36 and send content from 0.37 with the same code. Workers custom spans (no `tracing`) no longer reach the Agents view. The older `storeMessages` / `storeTools` options don't limit what OTLP records; Think also dropped its own `think_start`, `chat_submission`, `chat_turn` and related spans, breaking queries on those names (release notes 0.37.0).
+Release notes only: 0.37.1 keeps a traced Think turn in one trace across retries; 0.38.1 makes `execute_tool` spans describe MCP calls (`gen_ai.tool.type` = `extension`).
 
 ## File system — `@cloudflare/computer` (`agents/tools/filesystem/`)
 `new Workspace({ storage: this.ctx.storage })` in a Durable Object: a persistent SQLite-backed working
