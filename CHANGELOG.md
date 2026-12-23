@@ -12,6 +12,12 @@ One entry per pass. Newest first.
 
 ---
 
+## 1.0.0 (23/12/2026)
+
+Primeira versão numerada: README no padrão, licença MIT para o que é original, política de segurança, guia de instalação para o agente e release automática. O registro das passadas de curadoria continua abaixo, por data.
+
+---
+
 ## 2026-12-23
 
 **Refresh pass on the 2026-12-21 weekly check, re-run on 2026-12-23 before starting (it had moved): 33 product files by five Sonnet agents on disjoint sets (~1.75 M tokens); the main session spot-checked each group against the live pages, re-sliced the API and ran the gates. Copies were in sync before starting.**
